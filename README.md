@@ -1,31 +1,88 @@
-# NagarPravah
+<div align="center">
 
-NagarPravah is an India-focused urban disruption intelligence platform. Its product promise is **From Urban Signals to Smarter Decisions.** The pilot city is Meerut, Uttar Pradesh, and the default timezone is Asia/Kolkata.
+# NAGARPRAVAH
 
-## Current implementation status
+### AI-Powered Urban Disruption Intelligence & Smart City Coordination Platform
 
-Phase 1 established the modular monorepo, professional light-theme shell, initial brand mark, FastAPI service, health endpoints, environment contract, and PostGIS-ready Compose service. Phase 2 added SQLAlchemy persistence, Alembic, a reproducible 500-record synthetic Meerut dataset, dashboard APIs, incident APIs, and connected frontend filters. Phase 3 adds React Leaflet GeoView with OpenStreetMap attribution, severity-colored markers, India-wide navigation, current-location support, map filters, marker popups, selected-incident context, and the `/api/v1/maps/incidents` endpoint.
+<p>
+  <a href="https://nagarpravah.vercel.app"><img src="https://img.shields.io/badge/Live%20Frontend-Vercel-black?style=for-the-badge&logo=vercel" alt="Live frontend"></a>
+  <a href="https://github.com/rohinichaudhary11/NagarPravah"><img src="https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github" alt="GitHub repository"></a>
+  <a href="http://localhost:8001/docs"><img src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi" alt="FastAPI docs"></a>
+</p>
 
-Phase 4 adds the data-source catalog and sync-log API. Phase 5 adds explainable ML classification, duplicate detection, risk scoring, anomaly detection, and evaluation diagnostics. Phase 6 adds an evidence-labelled impact network. Phase 7 adds a knowledge base with PDF, DOCX, and TXT ingestion, citations, semantic Qdrant retrieval, and a TF-IDF fallback.
+<p>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=20232A" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/FastAPI-Python-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL and PostGIS">
+  <img src="https://img.shields.io/badge/Qdrant-Semantic%20Search-D32F2F?style=flat-square" alt="Qdrant">
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose">
+</p>
 
-Phase 8 adds a LangGraph supervisor/evidence/approval workflow with persisted
-execution logs. Phase 9 adds a simulated municipal portal and auditable portal
-actions. Phase 10 adds analytics summaries plus CSV and PDF exports. Phase 11
-adds focused backend tests and production Docker deployment files.
+<p><strong>From urban signals to smarter decisions.</strong></p>
 
-The map is loaded with `React.lazy()` only when the Live City Map view is selected. Vite emits separate `MapView` and `map-vendor` chunks for Leaflet and React-Leaflet, keeping the initial application bundle below the warning threshold. Leaflet and React-Leaflet are installed once and npm deduplicates their shared Leaflet dependency.
+</div>
 
-## Requirements
+NagarPravah is an India-focused command platform for collecting, mapping,
+investigating and coordinating urban disruptions. It combines operational
+incident intelligence, geospatial views, explainable analytics, semantic
+knowledge retrieval and human-approved automation in a professional light-theme
+workspace.
 
-- Node.js 22+
-- Python 3.12+
-- Docker Desktop with Compose
+## Quick links
 
-## Run locally (PowerShell)
+- **Live frontend:** [nagarpravah.vercel.app](https://nagarpravah.vercel.app)
+- **Repository:** [github.com/rohinichaudhary11/NagarPravah](https://github.com/rohinichaudhary11/NagarPravah)
+- **Local frontend:** [localhost:5173](http://localhost:5173)
+- **Local API documentation:** [localhost:8001/docs](http://localhost:8001/docs)
+- **Local Qdrant dashboard:** [localhost:6333/dashboard](http://localhost:6333/dashboard)
+
+> The Vercel deployment currently hosts the frontend. The FastAPI backend,
+> PostgreSQL/PostGIS database and Qdrant service must be deployed separately
+> for public login and data-backed features.
+
+## Platform capabilities
+
+- Incident dashboard with filters, trends, severity and status views.
+- India-wide Leaflet map with markers, popups, filters, navigation and current-location support.
+- Lazy-loaded map bundle with dedicated Leaflet vendor chunks.
+- Data-source catalog and synchronization logs.
+- Explainable classification, duplicate detection, risk scoring and anomaly diagnostics.
+- Knowledge base with TXT, DOCX and PDF ingestion, citations and source metadata.
+- Qdrant semantic retrieval using `all-MiniLM-L6-v2`, with TF-IDF fallback when semantic services are unavailable.
+- LangGraph supervisor workflow with execution logs and human approval.
+- Simulated municipal RPA portal with auditable browser actions.
+- Analytics summaries, heatmap data, CSV exports and PDF reports.
+- Secure authentication with role-based access, invitation workflow, password reset, HttpOnly cookies and CSRF protection.
+- Citizen complaints with ownership enforcement, validated attachments and privacy-safe responses.
+
+## Architecture
+
+```text
+React + Vite + TypeScript
+            │
+            │ REST / credentialed cookies
+            ▼
+FastAPI + SQLAlchemy + LangGraph + RAG services
+       │                         │
+       ▼                         ▼
+PostgreSQL/PostGIS          Qdrant vectors
+```
+
+The frontend lives in `frontend/`. The backend lives in `backend/app/` and is
+organized around API routes, schemas, models, services, agents, retrieval,
+analytics and integrations. Docker Compose provides reproducible local
+PostgreSQL/PostGIS and Qdrant services.
+
+## Run locally
+
+Requirements: Node.js 22+, Python 3.12+, and Docker Desktop with Compose.
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up -d postgres qdrant
+
 cd backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -41,99 +98,56 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The shell shows the FastAPI health state. API documentation is available at http://localhost:8001/docs.
+Open [http://localhost:5173](http://localhost:5173). API documentation is
+available at [http://localhost:8001/docs](http://localhost:8001/docs).
 
-## Checks
+## Production-style Compose
+
+```powershell
+docker compose -f docker-compose.prod.yml up --build
+```
+
+This exposes the frontend on port `8080` and the API on port `8001`. Configure
+`.env` first and replace all development secrets and credentials before using
+this configuration outside a local demo.
+
+## Validation
 
 ```powershell
 cd frontend
 npm run build
+
 cd ..\backend
 ..\.venv\Scripts\python.exe -m alembic upgrade head
-..\.venv\Scripts\python.exe -m app.seed
-..\.venv\Scripts\python.exe -c "from app.main import app; print(app.title)"
+..\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Qdrant is available at http://localhost:6333. The application creates the
-`nagar_pravah_knowledge` collection on first use with 384-dimensional
-`all-MiniLM-L6-v2` vectors and Cosine similarity. The embedding model is
-downloaded and cached locally on first use; no paid embedding API is required.
+The current frontend build passes without a Leaflet bundle-size warning. The
+map is loaded with `React.lazy()` only when the Live City Map view is selected;
+Vite emits separate map and Leaflet vendor chunks.
 
-Knowledge-base operations:
+## Configuration
 
-```text
-POST /api/v1/knowledge/documents
-POST /api/v1/knowledge/upload
-GET  /api/v1/knowledge/documents
-POST /api/v1/knowledge/search
-POST /api/v1/knowledge/documents/{document_id}/reindex
-DELETE /api/v1/knowledge/documents/{document_id}
-```
+Copy [.env.example](.env.example) to `.env` for local development. Production
+must provide a strong `AUTH_SECRET`, HTTPS cookie settings, credentialed CORS,
+SMTP settings for email delivery, PostgreSQL/PostGIS access and Qdrant access.
+Actual secrets are intentionally excluded from this repository.
 
-Search responses identify `retrieval_method` as `qdrant-semantic` when Qdrant
-and the embedding model are available, or `tfidf-fallback` when the semantic
-services cannot be reached. Existing documents created before semantic
-retrieval can be indexed with the reindex endpoint.
+Semantic retrieval uses the local `all-MiniLM-L6-v2` model and a 384-dimensional
+Cosine collection named `nagar_pravah_knowledge`. Search responses identify
+whether `qdrant-semantic` or `tfidf-fallback` retrieval was used.
 
-The database health endpoint performs a real PostGIS connection check. The seed command clears and recreates the labelled synthetic Meerut records using a fixed random seed; it must only be used for local demo data.
+## Security notes
 
-Production-oriented Compose can be started with `docker compose -f
-docker-compose.prod.yml up --build`. It exposes the frontend on port 8080 and
-the API on port 8001. Configure `.env` before using it; the default credentials
-are suitable only for local demonstration.
+- Passwords use Argon2id hashing.
+- Authentication tokens are stored in HttpOnly cookies rather than browser storage.
+- Administrative registration requires a secure, expiring, single-use invitation.
+- Password-reset tokens are random, hashed at rest, time-limited and single-use.
+- Complaint access is restricted to the owning citizen or authorized staff.
+- Upload types and sizes are validated server-side.
+- Production secrets are loaded from environment configuration and are never committed.
 
-Phase 2 API examples:
+## License
 
-```text
-GET /api/v1/dashboard/summary?city=Meerut
-GET /api/v1/dashboard/trends?city=Meerut&days=7
-GET /api/v1/incidents?city=Meerut&page_size=25&severity=Critical
-GET /api/v1/incidents/NP-MRT-0001
-```
-
-## Phase 3 map notes
-
-The incident coordinates are generated synthetic demo coordinates within the Meerut pilot bounding area. A marker establishes the stored geographic position only; it does not prove a road blockage, service impact, or official observation. The base map is OpenStreetMap and carries attribution in the map UI.
-
-## Authentication and citizen services
-
-Migration `0007_auth_rbac` adds users, roles, permissions, refresh tokens and
-audit logs. Migration `0008_security_citizen_services` adds single-use
-administrative invitations, hashed password-reset tokens, complaints and
-validated complaint attachments. Public registration creates only Citizen
-accounts. Administrative accounts must be created through an authorized
-invitation or administrator workflow.
-
-Authentication uses Argon2id password hashes and HttpOnly cookies. The browser
-does not persist access or refresh tokens in localStorage/sessionStorage. Set
-`AUTH_SECRET` to a strong secret of at least 32 characters in deployment
-secrets; `.env.example` contains placeholders only. Set `ENVIRONMENT=production`
-and `COOKIE_SECURE=true` behind HTTPS. Configure `SMTP_HOST`, `SMTP_PORT`,
-`SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_SENDER` for real password-reset and
-invitation email delivery. In development only, `DEV_EMAIL_OUTBOX=true` writes
-test messages to `backend/runtime/email-outbox`; tokens are never returned by
-the HTTP API.
-
-Authentication endpoints include:
-
-```text
-POST /api/v1/auth/register
-POST /api/v1/auth/register/invited
-POST /api/v1/auth/login
-POST /api/v1/auth/refresh
-POST /api/v1/auth/logout
-GET  /api/v1/auth/me
-POST /api/v1/auth/invitations
-POST /api/v1/auth/password/forgot
-POST /api/v1/auth/password/reset
-GET  /api/v1/auth/users
-
-POST /api/v1/complaints
-GET  /api/v1/complaints
-GET  /api/v1/complaints/{complaint_id}
-PATCH /api/v1/complaints/{complaint_id}/status
-```
-
-## Architecture direction
-
-`frontend/` owns the React/Vite client and reusable shell components. `backend/app/` will be divided into API routes, schemas, models, services, agents, RAG, ML, integrations, automation, and database modules as phases add those capabilities. PostgreSQL/PostGIS is isolated in Compose so the local demo remains reproducible without external services.
+This project is currently maintained as a private demonstration and engineering
+portfolio project. Add a formal license before distributing it publicly.
