@@ -29,20 +29,6 @@
 
 </div>
 
-## 📖 About NagarPravah
-
-NagarPravah is designed for municipal control rooms, ward teams and civic
-operations leaders who need one reliable place to understand urban disruption.
-The platform connects incident reporting, India-wide geospatial context,
-document-grounded RAG search, explainable analytics and human-approved
-automation so teams can move from fragmented signals to coordinated action.
-
-The project preserves an evidence-first workflow: incidents remain traceable,
-knowledge results include citations, automated actions require approval, and
-citizen complaint data is protected by role and ownership rules.
-
-🌐 **Project link:** [https://nagarpravah.vercel.app](https://nagarpravah.vercel.app)
-
 NagarPravah is an India-focused command platform for collecting, mapping,
 investigating and coordinating urban disruptions. Municipal teams can review
 incidents, understand operational risk, search verified knowledge and execute
