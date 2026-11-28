@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nagar_pravah}
+      POSTGRES_USER: ${POSTGRES_USER:-nagar_pravah}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nagar_pravah}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nagar_pravah} -d ${POSTGRES_DB:-nagar_pravah}"]
+  qdrant:
+    image: qdrant/qdrant:v1.13.2
+    volumes: [qdrant_data:/qdrant/storage]
+  backend:
+    build: ./backend
+    env_file: .env
+    depends_on:
+      postgres: { condition: service_healthy }
+      qdrant: { condition: service_started }
+    ports: ["8001:8001"]
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["8080:80"]
+volumes:
+  postgres_data:
+  qdrant_data:

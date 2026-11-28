@@ -1,0 +1,34 @@
+import { useQuery } from '@tanstack/react-query'
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
+import { useState } from 'react'
+import { Layers, LocateFixed, MapPin, RefreshCw, Search } from 'lucide-react'
+import 'leaflet/dist/leaflet.css'
+
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8001/api/v1'
+const INDIA_CENTER: [number, number] = [22.5, 79]
+type MapIncident = { incident_id: string; title: string; incident_type: string; locality: string; city: string; severity: string; status: string; latitude: number; longitude: number; rainfall_mm: number; department: string; confidence: number; is_synthetic: boolean }
+const severityColors: Record<string, string> = { Critical: '#dc2626', High: '#d97706', Medium: '#2563eb', Low: '#15803d' }
+
+function MapControls({ onLocation }: { onLocation: (message: string) => void }) {
+  const map = useMap()
+  const locate = () => {
+    if (!navigator.geolocation) { onLocation('Location access is not supported by this browser.'); return }
+    onLocation('Requesting your current location...')
+    navigator.geolocation.getCurrentPosition(({ coords }) => { map.setView([coords.latitude, coords.longitude], 13); onLocation('Showing your current location.') }, ({ message }) => onLocation(`Location access was not granted: ${message}`), { enableHighAccuracy: true, timeout: 10000 })
+  }
+  return <div className="map-controls"><button className="map-control" onClick={() => map.setView(INDIA_CENTER, 5)} title="Reset India view"><MapPin size={16} /></button><button className="map-control" onClick={locate} title="Use my current location"><LocateFixed size={16} /></button><button className="map-control" title="Map layers"><Layers size={16} /></button></div>
+}
+
+export function MapView() {
+  const [severity, setSeverity] = useState('')
+  const [selected, setSelected] = useState<MapIncident | null>(null)
+  const [locationMessage, setLocationMessage] = useState('')
+  const incidents = useQuery<MapIncident[]>({ queryKey: ['map-incidents', severity], queryFn: async () => { const params = new URLSearchParams(); if (severity) params.set('severity', severity); return (await fetch(`${API_URL}/maps/incidents?${params}`)).json() } })
+  return <div className="geo-view">
+    <div className="geo-toolbar"><div><p className="eyebrow">GEOSPATIAL INTELLIGENCE</p><h2>India GeoView</h2><span>{incidents.data?.length ?? 0} mapped incidents · OpenStreetMap base layer · all available cities</span></div><div className="geo-actions"><select className="select-btn" value={severity} onChange={(event) => setSeverity(event.target.value)}><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select><button className="select-btn" onClick={() => incidents.refetch()}><RefreshCw size={14} /> Refresh</button></div></div>
+    {locationMessage && <div className="health-banner map-location-message"><div className="health-icon"><LocateFixed size={16} /></div><span>{locationMessage}</span></div>}
+    <div className="map-layout"><div className="map-card"><MapContainer center={INDIA_CENTER} zoom={5} minZoom={4} scrollWheelZoom className="leaflet-map"><TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />{incidents.data?.map((incident) => <CircleMarker key={incident.incident_id} center={[incident.latitude, incident.longitude]} radius={incident.severity === 'Critical' ? 8 : 6} pathOptions={{ color: '#fff', weight: 1.5, fillColor: severityColors[incident.severity] ?? '#64748b', fillOpacity: .9 }} eventHandlers={{ click: () => setSelected(incident) }}><Popup><strong>{incident.incident_id}</strong><br />{incident.title}<br /><small>{incident.city} · {incident.severity} · {incident.status}</small></Popup></CircleMarker>)}<MapControls onLocation={setLocationMessage} /></MapContainer><div className="map-legend"><strong>Severity</strong>{Object.entries(severityColors).map(([name, color]) => <span key={name}><i style={{ background: color }} />{name}</span>)}</div></div>
+      <aside className="map-side-panel">{selected ? <><div className="side-heading"><div><p className="eyebrow">SELECTED INCIDENT</p><h3>{selected.incident_id}</h3></div><button className="close-btn" onClick={() => setSelected(null)}>×</button></div><span className={`severity ${selected.severity.toLowerCase()}`}>{selected.severity}</span><h4>{selected.title}</h4><p className="detail-copy">{selected.incident_type} reported in {selected.locality}, {selected.city}. This is a synthetic demo record and does not confirm a real-world obstruction.</p><div className="detail-list"><span><b>City</b>{selected.city}</span><span><b>Locality</b>{selected.locality}</span><span><b>Status</b>{selected.status}</span><span><b>Department</b>{selected.department}</span><span><b>Rainfall</b>{selected.rainfall_mm} mm</span><span><b>Confidence</b>{Math.round(selected.confidence * 100)}%</span></div><div className="provenance"><MapPin size={15} /><span>Position comes from the incident dataset. Proximity does not prove impact.</span></div></> : <div className="map-empty"><div className="empty-icon"><Search size={20} /></div><h3>Select an incident</h3><p>Choose a marker to inspect its location, severity, provenance and operational context.</p></div>}</aside>
+    </div>
+  </div>
+}
