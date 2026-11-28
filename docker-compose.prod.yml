@@ -15,6 +15,10 @@ services:
   backend:
     build: ./backend
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nagar_pravah}:${POSTGRES_PASSWORD:-nagar_pravah}@postgres:5432/${POSTGRES_DB:-nagar_pravah}
+      QDRANT_URL: http://qdrant:6333
+      FRONTEND_URL: http://localhost:8080
     depends_on:
       postgres: { condition: service_healthy }
       qdrant: { condition: service_started }
