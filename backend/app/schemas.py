@@ -163,8 +163,8 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=160)
     email: str = Field(min_length=5, max_length=255)
     phone: str | None = Field(default=None, max_length=30)
-    password: str = Field(min_length=12, max_length=128)
-    confirm_password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
+    confirm_password: str = Field(min_length=8, max_length=128)
     organisation: str | None = Field(default=None, max_length=160)
     city: str | None = Field(default=None, max_length=100)
     state: str | None = Field(default=None, max_length=100)
@@ -223,8 +223,8 @@ class InvitationRegistration(BaseModel):
     token: str = Field(min_length=20)
     full_name: str = Field(min_length=2, max_length=160)
     phone: str | None = None
-    password: str = Field(min_length=12, max_length=128)
-    confirm_password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
+    confirm_password: str = Field(min_length=8, max_length=128)
     terms_accepted: bool = False
 
 class PasswordResetRequest(BaseModel):
@@ -232,8 +232,8 @@ class PasswordResetRequest(BaseModel):
 
 class PasswordResetConfirm(BaseModel):
     token: str = Field(min_length=20)
-    password: str = Field(min_length=12, max_length=128)
-    confirm_password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
+    confirm_password: str = Field(min_length=8, max_length=128)
 
 class ComplaintRead(BaseModel):
     id: str

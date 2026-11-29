@@ -1,8 +1,40 @@
+# Civora
+
+## See. Sense. Stay Ahead.
+
+Civora is a citizen-first, AI-powered urban intelligence platform that helps people understand what is happening around them, discover nearby disruptions, report civic issues, and receive clear locality insights.
+
+It turns community reports, geographic information, weather context, incident classification, duplicate detection, risk indicators, anomaly analysis, and knowledge resources into an understandable city experience.
+
+> Civora is an independent community intelligence platform. It does not represent a government authority and does not replace official emergency or municipal services.
+
+### Citizen experience
+
+- Explore public incident reports without signing in.
+- Browse a live OpenStreetMap-powered city map.
+- Submit civic issues with location and optional evidence.
+- Track personal reports and moderation status.
+- Review locality patterns and clearly labelled insights.
+- Learn about civic awareness, weather safety, and preparedness.
+
+### Intelligence layer
+
+- TF-IDF and Logistic Regression incident classification.
+- Semantic and geographic duplicate suggestions.
+- Explainable locality risk indicators.
+- Isolation Forest anomaly detection.
+- Urban impact relationships with evidence labels.
+- LangGraph investigation workflow and source-grounded RAG where configured.
+
+Predictions and possible impacts are labelled as estimates, experimental results, or unverified possibilities. Synthetic records are clearly identified.
+
+---
+
 <div align="center">
 
-# 🏙️ NagarPravah
+# Civora
 
-### AI-Powered Urban Disruption Intelligence & Smart City Coordination Platform
+### See. Sense. Stay Ahead.
 
 <p>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=20232A" alt="React"></a>
@@ -29,12 +61,11 @@
 
 </div>
 
-NagarPravah is an India-focused command platform for collecting, mapping,
-investigating and coordinating urban disruptions. Municipal teams can review
-incidents, understand operational risk, search verified knowledge and execute
-human-approved workflows from one professional light-theme workspace.
+Civora is a citizen-first platform for discovering, mapping, understanding and
+reporting urban disruptions through a professional, privacy-conscious city
+experience.
 
-🌐 **Live app:** [nagarpravah.vercel.app](https://nagarpravah.vercel.app)
+🌐 **Live app:** [Civora](https://civora-ai-powered-urban-intelligence.vercel.app)
 
 **[Key Features](#-key-features) · [How It Works](#-how-it-works) · [Quick Start Guide](#-quick-start-guide) · [API Reference](#-api-reference)**
 

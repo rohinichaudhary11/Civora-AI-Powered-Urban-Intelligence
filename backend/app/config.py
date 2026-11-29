@@ -2,7 +2,7 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    app_name: str = "NagarPravah API"
+    app_name: str = "Civora API"
     frontend_url: str = "http://localhost:5173"
     database_url: str = "postgresql+psycopg://nagarpravah:nagarpravah_dev@localhost:5432/nagarpravah"
     demo_mode: bool = True
