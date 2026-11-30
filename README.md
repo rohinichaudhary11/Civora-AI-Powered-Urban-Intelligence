@@ -9,12 +9,6 @@
 Understand what is happening around you, make sense of city signals, and participate in building better communities.
 
 <p>
-  <a href="https://civora-city.vercel.app"><img src="https://img.shields.io/badge/Live%20App-Civora-0F766E?style=for-the-badge" alt="Live Civora app"></a>
-  <a href="https://github.com/rohinichaudhary11/Civora-AI-Powered-Urban-Intelligence"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository"></a>
-  <a href="https://civora-city.vercel.app/api/v1/health"><img src="https://img.shields.io/badge/API-Health%20Check-2563EB?style=for-the-badge" alt="API health check"></a>
-</p>
-
-<p>
   <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=20232A" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
@@ -32,6 +26,9 @@ Understand what is happening around you, make sense of city signals, and partici
   <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
   <img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=111827" alt="Render">
 </p>
+
+🌐 **Live app:** [civora-city.vercel.app](https://civora-city.vercel.app)  
+💚 **API health:** [civora-city.vercel.app/api/v1/health](https://civora-city.vercel.app/api/v1/health)
 
 </div>
 
@@ -110,7 +107,6 @@ FastAPI + Pydantic + SQLAlchemy
 
 - 🌐 **Web app:** [civora-city.vercel.app](https://civora-city.vercel.app)
 - 💚 **API health:** [civora-city.vercel.app/api/v1/health](https://civora-city.vercel.app/api/v1/health)
-- 💻 **Repository:** [Civora on GitHub](https://github.com/rohinichaudhary11/Civora-AI-Powered-Urban-Intelligence)
 
 ## 🚀 Local development
 
