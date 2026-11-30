@@ -12,16 +12,30 @@ Understand what is happening around you, make sense of city signals, and partici
   <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=20232A" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
-  <img src="https://img.shields.io/badge/React%20Router-CA4245?style=flat-square&logo=reactrouter&logoColor=white" alt="React Router">
   <img src="https://img.shields.io/badge/React%20Query-FF4154?style=flat-square&logo=reactquery&logoColor=white" alt="React Query">
   <img src="https://img.shields.io/badge/Framer%20Motion-EF008F?style=flat-square&logo=framer&logoColor=white" alt="Framer Motion">
   <img src="https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white" alt="Leaflet">
+  <img src="https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white" alt="OpenStreetMap">
   <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic">
   <img src="https://img.shields.io/badge/SQLAlchemy-D71F00?style=flat-square&logo=sqlalchemy&logoColor=white" alt="SQLAlchemy">
+  <img src="https://img.shields.io/badge/Alembic-6BA81E?style=flat-square&logoColor=white" alt="Alembic">
   <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostGIS">
   <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/LangGraph-1C1C1C?style=flat-square&logoColor=white" alt="LangGraph">
+  <img src="https://img.shields.io/badge/RAG-6C5CE7?style=flat-square&logoColor=white" alt="RAG">
+  <img src="https://img.shields.io/badge/Semantic%20Retrieval-00A67E?style=flat-square&logoColor=white" alt="Semantic Retrieval">
+  <img src="https://img.shields.io/badge/TF--IDF-F7931E?style=flat-square&logoColor=white" alt="TF-IDF">
+  <img src="https://img.shields.io/badge/PyMuPDF-2E7D32?style=flat-square&logoColor=white" alt="PyMuPDF">
+  <img src="https://img.shields.io/badge/python--docx-3776AB?style=flat-square&logo=python&logoColor=white" alt="python-docx">
+  <img src="https://img.shields.io/badge/ReportLab-1F4E79?style=flat-square&logoColor=white" alt="ReportLab">
+  <img src="https://img.shields.io/badge/RPA-FF6F00?style=flat-square&logoColor=white" alt="RPA">
+  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright">
+  <img src="https://img.shields.io/badge/Argon2-5C2D91?style=flat-square&logoColor=white" alt="Argon2">
+  <img src="https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white" alt="JWT">
+  <img src="https://img.shields.io/badge/CSRF-B71C1C?style=flat-square&logoColor=white" alt="CSRF">
   <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
   <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
   <img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=111827" alt="Render">
