@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "Civora API"
     frontend_url: str = "http://localhost:5173"
-    database_url: str = "postgresql+psycopg://nagarpravah:nagarpravah_dev@localhost:5432/nagarpravah"
+    database_url: str = "postgresql+psycopg://civora:civora_dev@localhost:5432/civora"
     demo_mode: bool = True
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None

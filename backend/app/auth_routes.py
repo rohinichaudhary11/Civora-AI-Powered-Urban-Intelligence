@@ -149,7 +149,7 @@ def create_invitation(payload: InvitationCreate, request: Request, user: User = 
     raw = secrets.token_urlsafe(48)
     invitation = Invitation(email=payload.email.strip().lower(), role_id=role.id, token_hash=hashlib.sha256(raw.encode()).hexdigest(), expires_at=datetime.now(timezone.utc) + timedelta(hours=payload.expires_in_hours), invited_by=user.id)
     db.add(invitation); db.flush()
-    try: delivery = send_email(invitation.email, "NagarPravah administrative invitation", f"Complete your NagarPravah registration using this invitation token: {raw}\nIt expires at {invitation.expires_at.isoformat()}.")
+    try: delivery = send_email(invitation.email, "Civora administrative invitation", f"Complete your Civora registration using this invitation token: {raw}\nIt expires at {invitation.expires_at.isoformat()}.")
     except RuntimeError as error: db.rollback(); raise HTTPException(status_code=503, detail="Email delivery is not configured") from error
     audit(db, user.id, "invitation_created", f"invitation:{invitation.id}", request); db.commit(); db.refresh(invitation)
     return {"id": invitation.id, "email": invitation.email, "role": payload.role, "expires_at": invitation.expires_at, "used_at": invitation.used_at, "revoked_at": invitation.revoked_at, "created_at": invitation.created_at}
@@ -184,7 +184,7 @@ def forgot_password(payload: PasswordResetRequest, request: Request, db: Session
     user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
     if user:
         raw = secrets.token_urlsafe(48); db.add(PasswordResetToken(user_id=user.id, token_hash=hashlib.sha256(raw.encode()).hexdigest(), expires_at=datetime.now(timezone.utc) + timedelta(minutes=30)))
-        try: send_email(user.email, "NagarPravah password reset", f"Use this reset token within 30 minutes: {raw}")
+        try: send_email(user.email, "Civora password reset", f"Use this reset token within 30 minutes: {raw}")
         except RuntimeError: pass
         audit(db, user.id, "password_reset_requested", "password", request); db.commit()
     return {"message": "If that email is registered, password reset instructions have been sent."}

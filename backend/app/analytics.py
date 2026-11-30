@@ -33,7 +33,7 @@ def heatmap(db: Session, city: str) -> list[dict]:
 
 def pdf_report(db: Session, city: str) -> bytes:
     stream = io.BytesIO(); pdf = canvas.Canvas(stream, pagesize=A4); data = summary(db, city)
-    pdf.setTitle(f"NagarPravah {city} incident report"); pdf.drawString(50, 800, f"NagarPravah Incident Report — {city}"); pdf.drawString(50, 780, f"Generated: {data['generated_at']}"); pdf.drawString(50, 750, f"Total incidents: {data['total']}")
+    pdf.setTitle(f"Civora {city} incident report"); pdf.drawString(50, 800, f"Civora Incident Report — {city}"); pdf.drawString(50, 780, f"Generated: {data['generated_at']}"); pdf.drawString(50, 750, f"Total incidents: {data['total']}")
     y = 720; pdf.drawString(50, y, "Severity distribution:"); y -= 20
     for key, value in data["by_severity"].items(): pdf.drawString(70, y, f"{key}: {value}"); y -= 18
     pdf.showPage(); pdf.save(); return stream.getvalue()
