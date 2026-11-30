@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     demo_mode: bool = True
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
-    qdrant_collection: str = "nagar_pravah_knowledge"
+    qdrant_collection: str = "civora_knowledge"
     embedding_model: str = "all-MiniLM-L6-v2"
     semantic_similarity_threshold: float = 0.35
     auth_secret: str = "change-this-development-secret"
