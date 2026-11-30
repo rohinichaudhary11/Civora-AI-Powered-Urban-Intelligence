@@ -33,7 +33,7 @@ def list_roles(db: Session = Depends(get_db)) -> list[dict]:
     return [{"role": row.role_name, "description": row.description, "public_registration": row.role_name == "Citizen"} for row in db.scalars(select(Role).order_by(Role.role_name)).all()]
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)) -> dict:
+def register(payload: RegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
     if payload.password != payload.confirm_password:
         raise HTTPException(status_code=422, detail="Passwords do not match")
     if not payload.terms_accepted:
@@ -41,6 +41,9 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
     if payload.role != "Citizen":
         raise HTTPException(status_code=403, detail="Privileged accounts require an invitation or administrator approval")
     user = create_user(db, full_name=payload.full_name, email=payload.email, password=payload.password, role="Citizen", phone=payload.phone, account_status="active")
+    db.flush()
+    access, refresh = issue_tokens(db, user, role_name(db, user))
+    set_auth_cookies(response, access, refresh)
     audit(db, user.id, "register", "user", request)
     db.commit()
     db.refresh(user)
