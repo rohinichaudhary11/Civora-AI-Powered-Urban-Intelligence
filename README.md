@@ -97,8 +97,9 @@ FastAPI + Pydantic + SQLAlchemy
 | 🎨 Frontend | React, TypeScript, Vite, React Router, React Query, Framer Motion |
 | 🗺️ Mapping | Leaflet, React Leaflet, OpenStreetMap |
 | ⚡ Backend | Python, FastAPI, Pydantic, SQLAlchemy, Alembic |
-| 🧠 Intelligence | scikit-learn, LangGraph, retrieval workflows |
+| 🧠 Intelligence | scikit-learn, LangGraph, RAG, semantic retrieval, TF-IDF fallback |
 | 📄 Documents | PyMuPDF, python-docx, ReportLab |
+| 🔁 Automation | RPA workflows, Playwright, approval-aware portal actions |
 | 🔐 Security | Argon2, JWT, secure cookies, CSRF protection |
 | 🗄️ Data | PostgreSQL, PostGIS |
 | 🚀 Deployment | Docker, Vercel, Render |
@@ -171,9 +172,9 @@ Civora is an evolving prototype. Some development and demonstration flows use sy
 
 Civora is actively evolving across citizen services, urban intelligence, mapping, knowledge retrieval, analytics, and deployment workflows.
 
-## 📄 License
+## 📄 Project note
 
-Add the project license before distributing Civora as an open-source project.
+Civora is currently shared for demonstration, learning, and continued development.
 
 <div align="center">
 
