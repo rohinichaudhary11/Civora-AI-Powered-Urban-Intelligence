@@ -11,7 +11,7 @@ Understand what is happening around you, make sense of city signals, and partici
 <p>
   <a href="https://civora-city.vercel.app"><img src="https://img.shields.io/badge/Live%20App-Civora-0F766E?style=for-the-badge" alt="Live Civora app"></a>
   <a href="https://github.com/rohinichaudhary11/Civora-AI-Powered-Urban-Intelligence"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository"></a>
-  <a href="https://civora-api-h5jn.onrender.com/api/v1/health"><img src="https://img.shields.io/badge/API-Health%20Check-2563EB?style=for-the-badge" alt="API health check"></a>
+  <a href="https://civora-city.vercel.app/api/v1/health"><img src="https://img.shields.io/badge/API-Health%20Check-2563EB?style=for-the-badge" alt="API health check"></a>
 </p>
 
 <p>
@@ -109,7 +109,7 @@ FastAPI + Pydantic + SQLAlchemy
 ## 🔗 Live links
 
 - 🌐 **Web app:** [civora-city.vercel.app](https://civora-city.vercel.app)
-- 💚 **API health:** [civora-api-h5jn.onrender.com/api/v1/health](https://civora-api-h5jn.onrender.com/api/v1/health)
+- 💚 **API health:** [civora-city.vercel.app/api/v1/health](https://civora-city.vercel.app/api/v1/health)
 - 💻 **Repository:** [Civora on GitHub](https://github.com/rohinichaudhary11/Civora-AI-Powered-Urban-Intelligence)
 
 ## 🚀 Local development
