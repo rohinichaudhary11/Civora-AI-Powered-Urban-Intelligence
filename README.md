@@ -27,7 +27,7 @@ Understand what is happening around you, make sense of city signals, and partici
   <img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=111827" alt="Render">
 </p>
 
-🌐 **Live app:** [civora-city.vercel.app](https://civora-city.vercel.app)  
+🌐 **Live app:** [civora-city.vercel.app](https://civora-city.vercel.app)<br>
 💚 **API health:** [civora-city.vercel.app/api/v1/health](https://civora-city.vercel.app/api/v1/health)
 
 </div>
