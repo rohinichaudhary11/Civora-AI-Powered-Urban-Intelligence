@@ -2,10 +2,6 @@ from datetime import timedelta
 from math import asin, cos, radians, sin, sqrt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import IsolationForest
-from sklearn.metrics import accuracy_score, classification_report
 from .models import Incident, MLPrediction
 
 MODEL_NAME = "tfidf-logistic-incident-classifier"
@@ -18,6 +14,8 @@ def _distance_km(first: Incident, second: Incident) -> float:
     return 6371 * 2 * asin(sqrt(value))
 
 def classify_incident(db: Session, incident: Incident) -> MLPrediction:
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
     rows = list(db.scalars(select(Incident).order_by(Incident.id)).all())
     texts = [f"{row.title} {row.description}" for row in rows]
     labels = [row.incident_type for row in rows]
@@ -33,6 +31,7 @@ def classify_incident(db: Session, incident: Incident) -> MLPrediction:
     return prediction
 
 def duplicate_candidates(db: Session, incident: Incident, limit: int = 5) -> list[dict]:
+    from sklearn.feature_extraction.text import TfidfVectorizer
     rows = [row for row in db.scalars(select(Incident).where(Incident.id != incident.id)).all()]
     if not rows: return []
     vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
@@ -57,6 +56,7 @@ def risk_assessment(incident: Incident, locality_count: int) -> dict:
     return {"risk_category": category, "risk_score": score, "factors": factors, "method": "Explainable baseline; not a calibrated probability.", "is_synthetic_data": incident.is_synthetic}
 
 def anomaly_summary(db: Session, city: str = "Meerut") -> list[dict]:
+    from sklearn.ensemble import IsolationForest
     rows = list(db.scalars(select(Incident).where(Incident.city == city)).all())
     by_day: dict[str, int] = {}
     for row in rows: by_day[row.reported_at.date().isoformat()] = by_day.get(row.reported_at.date().isoformat(), 0) + 1
@@ -68,6 +68,9 @@ def anomaly_summary(db: Session, city: str = "Meerut") -> list[dict]:
     return [{"date": date, "count": by_day[date], "anomaly": bool(label == -1), "score": round(float(-scores[index]), 4)} for index, (date, label) in enumerate(zip(dates, model.predict(counts)))]
 
 def evaluation_metrics(db: Session) -> dict:
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import accuracy_score, classification_report
     rows = list(db.scalars(select(Incident).order_by(Incident.id)).all())
     texts = [f"{row.title} {row.description}" for row in rows]
     labels = [row.incident_type for row in rows]

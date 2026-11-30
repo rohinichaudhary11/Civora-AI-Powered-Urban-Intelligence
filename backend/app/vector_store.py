@@ -1,12 +1,12 @@
 from functools import lru_cache
 from qdrant_client import QdrantClient, models
-from sentence_transformers import SentenceTransformer
 from .config import settings
 
 VECTOR_SIZE = 384
 
 @lru_cache(maxsize=1)
-def embedding_model() -> SentenceTransformer:
+def embedding_model():
+    from sentence_transformers import SentenceTransformer
     return SentenceTransformer(settings.embedding_model)
 
 def qdrant_client() -> QdrantClient:

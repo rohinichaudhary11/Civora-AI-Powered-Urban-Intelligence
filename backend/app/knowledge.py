@@ -3,7 +3,6 @@ from pathlib import Path
 from hashlib import sha256
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from sklearn.feature_extraction.text import TfidfVectorizer
 from docx import Document as DocxDocument
 from .models import KnowledgeChunk, KnowledgeDocument
 from .vector_store import index_chunks, search_chunks
@@ -52,6 +51,7 @@ def search_knowledge(db: Session, query: str, limit: int) -> list[dict]:
     except Exception: pass
     rows = list(db.execute(select(KnowledgeChunk, KnowledgeDocument).join(KnowledgeDocument, KnowledgeDocument.id == KnowledgeChunk.document_id)).all())
     if not rows: return []
+    from sklearn.feature_extraction.text import TfidfVectorizer
     contents = [chunk.content for chunk, _ in rows]
     matrix = TfidfVectorizer(stop_words="english").fit_transform(contents + [query])
     scores = (matrix[:-1] @ matrix[-1].T).toarray().ravel()
