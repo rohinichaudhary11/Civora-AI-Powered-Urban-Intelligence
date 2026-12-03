@@ -3,3 +3,25 @@
 @media(max-width:640px){.civora-header-inner{padding:12px 16px}.mobile-menu-btn{display:block}.civora-nav{display:none;position:absolute;top:64px;left:0;right:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 16px;box-shadow:0 10px 20px #10243a12}.civora-nav.open{display:grid;grid-template-columns:1fr 1fr}.civora-nav button{justify-content:flex-start}.civora-nav .nav-report,.civora-nav .nav-login{margin-left:0}.civora-hero{padding:42px 18px 55px;gap:30px}.civora-hero h1{font-size:3.1rem}.civora-hero-copy>p{font-size:15px}.hero-actions{flex-direction:column}.hero-actions button{width:100%}.hero-visual{min-height:300px}.hero-map-card{height:255px}.float-top{top:20px;right:-3px}.float-bottom{bottom:10px;left:-3px}.hero-float{font-size:9px;padding:8px}.civora-section{padding:62px 18px}.section-title h2{font-size:29px}.three-steps,.capability-grid,.incident-grid,.insight-grid,.knowledge-grid,.admin-grid{grid-template-columns:1fr}.trust-strip{margin:0 18px 60px;display:block}.trust-strip .civora-secondary{margin-top:18px}.civora-page{padding:44px 16px 65px}.page-intro h1{font-size:34px}.explore-toolbar{display:grid}.civora-search{max-width:none}.report-form{padding:18px}.report-form-grid{grid-template-columns:1fr}.report-form .wide{grid-column:auto}.report-actions{display:grid;gap:10px}.report-actions button{width:100%}.report-row{grid-template-columns:auto 1fr}.report-row>.status-pill{grid-column:2;justify-self:start}.auth-story h1{font-size:2.9rem}.auth-form{margin:18px 14px;padding:25px 19px}.civora-footer{grid-template-columns:1fr;padding:35px 22px}.footer-note{grid-column:auto}}
  .incident-detail,.knowledge-guide{position:relative;margin-top:22px;padding:25px;background:#fff;border:1px solid #b7dcd7;border-radius:12px;box-shadow:0 14px 30px #10243a12;animation:civora-reveal .22s ease-out}.incident-detail h2,.knowledge-guide h2{margin:14px 0 8px;color:#10243a;font:800 22px Manrope}.incident-detail p,.knowledge-guide p{color:#64748b;font-size:13px;line-height:1.65;margin:0}.detail-close{position:absolute;top:14px;right:15px;border:0;background:#eef8f6;color:#0f766e;border-radius:50%;width:28px;height:28px;font-size:21px;line-height:1;cursor:pointer}.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid #edf1f5}.detail-grid span{display:grid;gap:5px;color:#64748b;font-size:11px}.detail-grid b{color:#10243a;font-size:10px;text-transform:uppercase;letter-spacing:.5px}.knowledge-guide{max-width:620px;margin:26px auto 0;background:#eef8f6}.knowledge-guide>svg{color:#0f766e}.knowledge-guide p{max-width:560px}@keyframes civora-reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:640px){.detail-grid{grid-template-columns:1fr 1fr}.incident-detail,.knowledge-guide{padding:20px}}
+
+/* Mobile interaction polish */
+@media(max-width:640px){
+  .civora-header-inner{min-height:56px}
+  .civora-nav button{min-height:44px}
+  .civora-page{padding:34px 14px 58px}
+  .page-intro{margin-bottom:24px}
+  .page-intro h1{font-size:clamp(30px,9vw,36px);line-height:1.08}
+  .page-intro>p{font-size:14px;line-height:1.55}
+  .explore-toolbar{gap:12px;margin-bottom:20px}
+  .explore-toolbar>*{width:100%;min-width:0}
+  .civora-search,.searchable-select,.explore-toolbar select,.explore-toolbar .civora-secondary{width:100%;max-width:none;min-width:0}
+  .searchable-select.is-open{z-index:1000}
+  .searchable-options{max-height:min(45vh,260px);padding:6px}
+  .searchable-options button{min-height:44px;padding:11px 12px;font-size:13px}
+  .explore-toolbar .civora-secondary{min-height:44px}
+  .incident-card{padding:16px}
+  .incident-card h3{font-size:16px;margin-top:14px}
+  .incident-card-meta{align-items:flex-start;flex-direction:column;gap:8px}
+  .incident-card .text-link{min-height:42px}
+  .incident-detail .detail-grid{grid-template-columns:1fr;gap:14px}
+}
