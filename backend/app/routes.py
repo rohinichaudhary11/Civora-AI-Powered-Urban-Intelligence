@@ -144,7 +144,15 @@ def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, 
     query = select(Incident).where(Incident.city == city)
     if search:
         term = f"%{search.strip()}%"
-        query = query.where((Incident.title.ilike(term)) | (Incident.description.ilike(term)) | (Incident.locality.ilike(term)))
+        query = query.where(
+            (Incident.incident_id.ilike(term))
+            | (Incident.title.ilike(term))
+            | (Incident.description.ilike(term))
+            | (Incident.incident_type.ilike(term))
+            | (Incident.locality.ilike(term))
+            | (Incident.city.ilike(term))
+            | (Incident.district.ilike(term))
+        )
     if incident_type: query = query.where(Incident.incident_type == incident_type)
     if severity: query = query.where(Incident.severity == severity)
     if status: query = query.where(Incident.status == status)
@@ -186,9 +194,12 @@ def ml_evaluation(db: Session = Depends(get_db)) -> dict:
     return evaluation_metrics(db)
 
 @router.get("/maps/incidents", response_model=list[IncidentRead], tags=["maps"])
-def map_incidents(city: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> list[Incident]:
+def map_incidents(city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> list[Incident]:
     query = select(Incident)
     if city: query = query.where(Incident.city == city)
+    if search:
+        term = f"%{search.strip()}%"
+        query = query.where((Incident.incident_id.ilike(term)) | (Incident.title.ilike(term)) | (Incident.description.ilike(term)) | (Incident.incident_type.ilike(term)) | (Incident.locality.ilike(term)) | (Incident.city.ilike(term)) | (Incident.district.ilike(term)))
     if severity: query = query.where(Incident.severity == severity)
     if incident_type: query = query.where(Incident.incident_type == incident_type)
     if status: query = query.where(Incident.status == status)

@@ -1,22 +1,25 @@
 services:
   postgres:
     image: postgis/postgis:16-3.4
+    container_name: civora-postgres
     env_file: .env
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-nagar_pravah}
-      POSTGRES_USER: ${POSTGRES_USER:-nagar_pravah}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nagar_pravah}
+      POSTGRES_DB: ${POSTGRES_DB:-civora}
+      POSTGRES_USER: ${POSTGRES_USER:-civora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-civora_dev}
     volumes: [postgres_data:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nagar_pravah} -d ${POSTGRES_DB:-nagar_pravah}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-civora} -d ${POSTGRES_DB:-civora}"]
   qdrant:
     image: qdrant/qdrant:v1.13.2
+    container_name: civora-qdrant
     volumes: [qdrant_data:/qdrant/storage]
   backend:
     build: ./backend
+    container_name: civora-backend
     env_file: .env
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nagar_pravah}:${POSTGRES_PASSWORD:-nagar_pravah}@postgres:5432/${POSTGRES_DB:-nagar_pravah}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-civora}:${POSTGRES_PASSWORD:-civora_dev}@postgres:5432/${POSTGRES_DB:-civora}
       QDRANT_URL: http://qdrant:6333
       FRONTEND_URL: http://localhost:8080
     depends_on:
@@ -25,6 +28,7 @@ services:
     ports: ["8001:8001"]
   frontend:
     build: ./frontend
+    container_name: civora-frontend
     depends_on: [backend]
     ports: ["8080:80"]
 volumes:
