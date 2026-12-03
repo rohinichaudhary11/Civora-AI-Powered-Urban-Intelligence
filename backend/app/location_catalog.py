@@ -1,43 +1,8 @@
-"""India state/UT and major-city catalog used by the public location filters."""
+"""India state/UT and city catalog loaded from the imported city dataset."""
 
-LOCATION_CATALOG: dict[str, list[str]] = {
-    "Andaman and Nicobar Islands": ["Port Blair", "Diglipur"],
-    "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Tirupati", "Guntur", "Nellore"],
-    "Arunachal Pradesh": ["Itanagar", "Tawang", "Pasighat", "Naharlagun"],
-    "Assam": ["Guwahati", "Dibrugarh", "Jorhat", "Silchar", "Tezpur"],
-    "Bihar": ["Patna", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga"],
-    "Chandigarh": ["Chandigarh"],
-    "Chhattisgarh": ["Raipur", "Bhilai", "Bilaspur", "Korba", "Durg"],
-    "Dadra and Nagar Haveli and Daman and Diu": ["Daman", "Diu", "Silvassa"],
-    "Delhi": ["New Delhi", "Delhi"],
-    "Goa": ["Panaji", "Vasco da Gama", "Margao", "Mapusa"],
-    "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Gandhinagar", "Bhavnagar"],
-    "Haryana": ["Gurugram", "Faridabad", "Panipat", "Hisar", "Ambala", "Karnal"],
-    "Himachal Pradesh": ["Shimla", "Dharamshala", "Manali", "Solan", "Mandi"],
-    "Jammu and Kashmir": ["Srinagar", "Jammu", "Anantnag", "Baramulla", "Kathua"],
-    "Jharkhand": ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Deoghar"],
-    "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru", "Hubballi", "Belagavi", "Kalaburagi"],
-    "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode", "Thrissur", "Kollam", "Kannur"],
-    "Ladakh": ["Leh", "Kargil"],
-    "Lakshadweep": ["Kavaratti", "Agatti", "Andrott"],
-    "Madhya Pradesh": ["Bhopal", "Indore", "Jabalpur", "Gwalior", "Ujjain", "Sagar"],
-    "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik", "Aurangabad", "Thane", "Kolhapur"],
-    "Manipur": ["Imphal", "Thoubal", "Churachandpur", "Ukhrul"],
-    "Meghalaya": ["Shillong", "Tura", "Jowai", "Nongpoh"],
-    "Mizoram": ["Aizawl", "Lunglei", "Champhai", "Kolasib"],
-    "Nagaland": ["Kohima", "Dimapur", "Mokokchung", "Tuensang"],
-    "Odisha": ["Bhubaneswar", "Cuttack", "Rourkela", "Berhampur", "Sambalpur", "Puri"],
-    "Puducherry": ["Puducherry", "Karaikal", "Mahe", "Yanam"],
-    "Punjab": ["Amritsar", "Ludhiana", "Jalandhar", "Patiala", "Bathinda", "Mohali"],
-    "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota", "Ajmer", "Bikaner"],
-    "Sikkim": ["Gangtok", "Namchi", "Gyalshing", "Mangan"],
-    "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Vellore"],
-    "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam"],
-    "Tripura": ["Agartala", "Udaipur", "Dharmanagar", "Kailashahar"],
-    "Uttar Pradesh": ["Lucknow", "Meerut", "Kanpur", "Agra", "Varanasi", "Prayagraj", "Ghaziabad", "Noida", "Gorakhpur"],
-    "Uttarakhand": ["Dehradun", "Haridwar", "Rishikesh", "Haldwani", "Nainital", "Roorkee"],
-    "West Bengal": ["Kolkata", "Howrah", "Durgapur", "Siliguri", "Asansol", "Kharagpur"],
-}
+import json
+from pathlib import Path
+
 
 STATE_CENTERS: dict[str, tuple[float, float]] = {
     "Andaman and Nicobar Islands": (11.6234, 92.7265), "Andhra Pradesh": (16.5062, 80.6480), "Arunachal Pradesh": (27.0844, 93.6053),
@@ -52,13 +17,42 @@ STATE_CENTERS: dict[str, tuple[float, float]] = {
     "Uttarakhand": (30.3165, 78.0322), "West Bengal": (22.5726, 88.3639),
 }
 
+_FALLBACK_CITIES: dict[str, list[str]] = {
+    "Dadra and Nagar Haveli and Daman and Diu": ["Daman", "Diu", "Silvassa"],
+    "Ladakh": ["Kargil", "Leh"],
+    "Lakshadweep": ["Agatti", "Andrott", "Kavaratti"],
+    "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi"],
+}
+
+
+def _load_location_catalog() -> dict[str, list[str]]:
+    source_path = Path(__file__).with_name("data") / "india-cities-source.json"
+    raw = json.loads(source_path.read_text(encoding="utf-8"))
+    catalog = {state: [] for state in STATE_CENTERS}
+    aliases = {
+        "Karnatka": "Karnataka",
+        "Himachal Praddesh": "Himachal Pradesh",
+        "Dadra and Nagar Haveli": "Dadra and Nagar Haveli and Daman and Diu",
+    }
+    for source_state, cities in raw.items():
+        state = aliases.get(source_state, source_state)
+        if state in catalog:
+            catalog[state].extend(str(city).replace("*", "").strip() for city in cities)
+    for state, cities in _FALLBACK_CITIES.items():
+        catalog[state].extend(cities)
+    return {state: sorted(set(cities), key=str.casefold) for state, cities in catalog.items()}
+
+
+LOCATION_CATALOG = _load_location_catalog()
+
+
 def build_city_catalog() -> list[tuple[str, str, str, float, float, str]]:
     catalog = []
     for state, cities in LOCATION_CATALOG.items():
         latitude, longitude = STATE_CENTERS[state]
         for index, city in enumerate(cities):
             # Synthetic coordinates keep demo markers distributed without claiming live city data.
-            offset = (index - (len(cities) - 1) / 2) * 0.045
+            offset = (index - (len(cities) - 1) / 2) * 0.012
             pincode = str(100000 + len(catalog)).zfill(6)
             catalog.append((state, city, city, round(latitude + offset, 4), round(longitude + offset, 4), pincode))
     return catalog

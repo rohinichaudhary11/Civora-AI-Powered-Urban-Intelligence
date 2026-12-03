@@ -13,7 +13,7 @@ DEPARTMENTS = {"Waterlogging": "Water Supply and Drainage", "Road Damage": "Publ
 SEVERITIES = ["Low", "Medium", "High", "Critical"]
 STATUSES = ["New", "AI Analysed", "Under Investigation", "Assigned", "In Progress", "Resolved"]
 SOURCE_CATALOG = [
-    dict(key="synthetic-demo", name="Synthetic India Demo Dataset", category="Incident records", status="Synthetic Demo", integration_method="Local seed", source_url=None, attribution="Project-generated synthetic records across representative Indian cities", record_count=1200, freshness="Local", is_synthetic=True),
+        dict(key="synthetic-demo", name="Synthetic India Demo Dataset", category="Incident records", status="Synthetic Demo", integration_method="Local seed", source_url=None, attribution="Project-generated synthetic records across imported India city catalog", record_count=0, freshness="Local", is_synthetic=True),
     dict(key="openstreetmap", name="OpenStreetMap", category="Map tiles", status="Unavailable", integration_method="Tile layer", source_url="https://www.openstreetmap.org/", attribution="© OpenStreetMap contributors", record_count=0, freshness="On demand"),
     dict(key="imd", name="India Meteorological Department", category="Weather", status="Unavailable", integration_method="REST API", source_url="https://mausam.imd.gov.in/", attribution="India Meteorological Department", record_count=0, freshness="Not configured"),
     dict(key="data-gov-in", name="data.gov.in", category="Open data", status="Unavailable", integration_method="REST API", source_url="https://www.data.gov.in/", attribution="Government Open Data License - India", record_count=0, freshness="Not configured"),
@@ -30,7 +30,7 @@ def ensure_data_sources(db) -> None:
 def build_incidents() -> list[Incident]:
     now = datetime.now(timezone.utc)
     records = []
-    for index in range(1200):
+    for index in range(max(1200, len(CITY_CATALOG))):
         state, city, district, latitude, longitude, pincode = CITY_CATALOG[index % len(CITY_CATALOG)]
         locality = LOCALITIES[index % len(LOCALITIES)]
         incident_type = random.choice(TYPES)
@@ -44,7 +44,11 @@ def build_incidents() -> list[Incident]:
 def main() -> None:
     Base.metadata.create_all(engine)
     with SessionLocal.begin() as db:
-        db.execute(delete(Incident)); db.add_all(build_incidents()); ensure_data_sources(db)
-    print(f"Seeded 1,200 deterministic synthetic India incidents across {len(CITY_CATALOG)} catalog cities.")
+        db.execute(delete(Incident))
+        incidents = build_incidents()
+        db.add_all(incidents)
+        ensure_data_sources(db)
+        db.query(DataSource).filter(DataSource.key == "synthetic-demo").update({"record_count": len(incidents)})
+    print(f"Seeded {len(incidents)} deterministic synthetic India incidents across {len(CITY_CATALOG)} catalog cities.")
 
 if __name__ == "__main__": main()
