@@ -3,38 +3,10 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete
 from .db import Base, SessionLocal, engine
 from .models import DataSource, Incident
+from .location_catalog import build_city_catalog
 
 random.seed(20261203)
-CITY_CATALOG = [
-    ("Andhra Pradesh", "Visakhapatnam", "Visakhapatnam", 17.6868, 83.2185, "530001"),
-    ("Assam", "Guwahati", "Kamrup Metropolitan", 26.1445, 91.7362, "781001"),
-    ("Bihar", "Patna", "Patna", 25.5941, 85.1376, "800001"),
-    ("Chhattisgarh", "Raipur", "Raipur", 21.2514, 81.6296, "492001"),
-    ("Delhi", "New Delhi", "New Delhi", 28.6139, 77.2090, "110001"),
-    ("Goa", "Panaji", "North Goa", 15.4909, 73.8278, "403001"),
-    ("Gujarat", "Ahmedabad", "Ahmedabad", 23.0225, 72.5714, "380001"),
-    ("Haryana", "Gurugram", "Gurugram", 28.4595, 77.0266, "122001"),
-    ("Himachal Pradesh", "Shimla", "Shimla", 31.1048, 77.1734, "171001"),
-    ("Jammu and Kashmir", "Srinagar", "Srinagar", 34.0837, 74.7973, "190001"),
-    ("Jharkhand", "Ranchi", "Ranchi", 23.3441, 85.3096, "834001"),
-    ("Karnataka", "Bengaluru", "Bengaluru Urban", 12.9716, 77.5946, "560001"),
-    ("Kerala", "Kochi", "Ernakulam", 9.9312, 76.2673, "682001"),
-    ("Madhya Pradesh", "Bhopal", "Bhopal", 23.2599, 77.4126, "462001"),
-    ("Maharashtra", "Mumbai", "Mumbai City", 19.0760, 72.8777, "400001"),
-    ("Manipur", "Imphal", "Imphal West", 24.8170, 93.9368, "795001"),
-    ("Meghalaya", "Shillong", "East Khasi Hills", 25.5788, 91.8933, "793001"),
-    ("Odisha", "Bhubaneswar", "Khordha", 20.2961, 85.8245, "751001"),
-    ("Punjab", "Amritsar", "Amritsar", 31.6340, 74.8723, "143001"),
-    ("Rajasthan", "Jaipur", "Jaipur", 26.9124, 75.7873, "302001"),
-    ("Sikkim", "Gangtok", "East Sikkim", 27.3389, 88.6065, "737101"),
-    ("Tamil Nadu", "Chennai", "Chennai", 13.0827, 80.2707, "600001"),
-    ("Telangana", "Hyderabad", "Hyderabad", 17.3850, 78.4867, "500001"),
-    ("Tripura", "Agartala", "West Tripura", 23.8315, 91.2868, "799001"),
-    ("Uttar Pradesh", "Lucknow", "Lucknow", 26.8467, 80.9462, "226001"),
-    ("Uttar Pradesh", "Meerut", "Meerut", 28.9845, 77.7064, "250001"),
-    ("Uttarakhand", "Dehradun", "Dehradun", 30.3165, 78.0322, "248001"),
-    ("West Bengal", "Kolkata", "Kolkata", 22.5726, 88.3639, "700001"),
-]
+CITY_CATALOG = build_city_catalog()
 LOCALITIES = ["Civil Lines", "Sadar Bazaar", "Station Road", "Central Market", "University Area", "Industrial Area", "Old City", "Ring Road"]
 TYPES = ["Waterlogging", "Road Damage", "Garbage Accumulation", "Drainage Blockage", "Tree Fall", "Public Transport Disruption", "Other"]
 DEPARTMENTS = {"Waterlogging": "Water Supply and Drainage", "Road Damage": "Public Works Department", "Garbage Accumulation": "Solid Waste Management", "Drainage Blockage": "Water Supply and Drainage", "Tree Fall": "Municipal Corporation", "Public Transport Disruption": "Public Transport", "Other": "Municipal Corporation"}
@@ -73,6 +45,6 @@ def main() -> None:
     Base.metadata.create_all(engine)
     with SessionLocal.begin() as db:
         db.execute(delete(Incident)); db.add_all(build_incidents()); ensure_data_sources(db)
-    print("Seeded 1,200 deterministic synthetic India incidents across 28 cities.")
+    print(f"Seeded 1,200 deterministic synthetic India incidents across {len(CITY_CATALOG)} catalog cities.")
 
 if __name__ == "__main__": main()
