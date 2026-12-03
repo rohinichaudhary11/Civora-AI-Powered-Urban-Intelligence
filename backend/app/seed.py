@@ -8,6 +8,8 @@ from .location_catalog import build_city_catalog
 random.seed(20261203)
 CITY_CATALOG = build_city_catalog()
 LOCALITIES = ["Civil Lines", "Sadar Bazaar", "Station Road", "Central Market", "University Area", "Industrial Area", "Old City", "Ring Road"]
+INCIDENTS_PER_CITY = 4
+EXPECTED_INCIDENT_COUNT = len(CITY_CATALOG) * INCIDENTS_PER_CITY
 TYPES = ["Waterlogging", "Road Damage", "Garbage Accumulation", "Drainage Blockage", "Tree Fall", "Public Transport Disruption", "Other"]
 DEPARTMENTS = {"Waterlogging": "Water Supply and Drainage", "Road Damage": "Public Works Department", "Garbage Accumulation": "Solid Waste Management", "Drainage Blockage": "Water Supply and Drainage", "Tree Fall": "Municipal Corporation", "Public Transport Disruption": "Public Transport", "Other": "Municipal Corporation"}
 SEVERITIES = ["Low", "Medium", "High", "Critical"]
@@ -30,15 +32,16 @@ def ensure_data_sources(db) -> None:
 def build_incidents() -> list[Incident]:
     now = datetime.now(timezone.utc)
     records = []
-    for index in range(max(1200, len(CITY_CATALOG))):
-        state, city, district, latitude, longitude, pincode = CITY_CATALOG[index % len(CITY_CATALOG)]
-        locality = LOCALITIES[index % len(LOCALITIES)]
+    for index in range(EXPECTED_INCIDENT_COUNT):
+        city_index, locality_index = divmod(index, INCIDENTS_PER_CITY)
+        state, city, district, latitude, longitude, pincode = CITY_CATALOG[city_index]
+        locality = LOCALITIES[(city_index + locality_index) % len(LOCALITIES)]
         incident_type = random.choice(TYPES)
         severity = random.choices(SEVERITIES, weights=[35, 38, 20, 7])[0]
         rainfall = round(random.uniform(0, 110), 1) if incident_type in {"Waterlogging", "Drainage Blockage"} else round(random.uniform(0, 45), 1)
         latitude += random.uniform(-0.035, 0.035)
         longitude += random.uniform(-0.035, 0.035)
-        records.append(Incident(incident_id=f"CV-IND-{index + 1:04d}", title=f"{incident_type} reported near {locality}", description=f"Synthetic demo report describing {incident_type.lower()} observed near {locality}, {city}. This record is generated for product testing and does not represent a real civic event.", incident_type=incident_type, state=state, district=district, city=city, locality=locality, pincode=pincode, latitude=round(latitude, 6), longitude=round(longitude, 6), reported_at=now - timedelta(days=random.randrange(30), hours=random.randrange(24), minutes=random.randrange(60)), severity=severity, status=random.choice(STATUSES), confidence=round(random.uniform(0.72, 0.99), 2), department=DEPARTMENTS[incident_type], rainfall_mm=rainfall, is_synthetic=True))
+        records.append(Incident(incident_id=f"CV-IND-{index + 1:05d}", title=f"{incident_type} reported near {locality}", description=f"Synthetic demo report describing {incident_type.lower()} observed near {locality}, {city}. This record is generated for product testing and does not represent a real civic event.", incident_type=incident_type, state=state, district=district, city=city, locality=locality, pincode=pincode, latitude=round(latitude, 6), longitude=round(longitude, 6), reported_at=now - timedelta(days=random.randrange(30), hours=random.randrange(24), minutes=random.randrange(60)), severity=severity, status=random.choice(STATUSES), confidence=round(random.uniform(0.72, 0.99), 2), department=DEPARTMENTS[incident_type], rainfall_mm=rainfall, is_synthetic=True))
     return records
 
 def main() -> None:

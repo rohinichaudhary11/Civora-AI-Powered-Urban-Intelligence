@@ -145,7 +145,7 @@ def incident_locations(db: Session = Depends(get_db)) -> dict:
     return {"states": sorted({state for state, _ in rows}), "cities": [{"name": city, "state": state} for state, city in rows]}
 
 @router.get("/incidents", response_model=IncidentList, tags=["incidents"])
-def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100), search: str | None = None, state: str | None = None, city: str | None = None, incident_type: str | None = None, severity: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
+def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=500), search: str | None = None, state: str | None = None, city: str | None = None, incident_type: str | None = None, severity: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
     query = select(Incident)
     if state: query = query.where(Incident.state == state)
     if city: query = query.where(Incident.city == city)

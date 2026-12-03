@@ -17,11 +17,12 @@ def seed_demo_data_if_empty() -> None:
         Base.metadata.create_all(engine)
         with SessionLocal() as db:
             incident_count = db.scalar(select(func.count()).select_from(Incident)) or 0
-        if incident_count == 0:
-            from .seed import main as seed_main
+        from .seed import EXPECTED_INCIDENT_COUNT, main as seed_main
+
+        if incident_count < EXPECTED_INCIDENT_COUNT:
 
             seed_main()
-            print("Initialized empty database with the India-wide demo incident catalog.")
+            print(f"Initialized database with {EXPECTED_INCIDENT_COUNT} India-wide demo incidents across multiple localities per city.")
     except Exception as error:
         # Keep health and diagnostics endpoints available if a database is temporarily cold.
         print(f"Demo data initialization skipped: {error}")
