@@ -4,9 +4,31 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import secrets
 import psycopg
+from sqlalchemy import func, select
 from .config import settings
+from .db import Base, SessionLocal, engine
+from .models import Incident
 app = FastAPI(title=settings.app_name, version="0.1.0", description="Urban disruption intelligence foundation API")
 app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_url], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+def seed_demo_data_if_empty() -> None:
+    """Ensure a fresh hosted database has the demo catalog on first startup."""
+    try:
+        Base.metadata.create_all(engine)
+        with SessionLocal() as db:
+            incident_count = db.scalar(select(func.count()).select_from(Incident)) or 0
+        if incident_count == 0:
+            from .seed import main as seed_main
+
+            seed_main()
+            print("Initialized empty database with the India-wide demo incident catalog.")
+    except Exception as error:
+        # Keep health and diagnostics endpoints available if a database is temporarily cold.
+        print(f"Demo data initialization skipped: {error}")
+
+@app.on_event("startup")
+def initialize_demo_data() -> None:
+    seed_demo_data_if_empty()
 
 @app.middleware("http")
 async def csrf_protection(request: Request, call_next):
