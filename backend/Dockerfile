@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir --timeout 180 --retries 5 -r requirements.txt
+RUN pip install --no-cache-dir --index-url https://pypi.org/simple --timeout 600 --retries 10 -r requirements.txt
 COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini .
