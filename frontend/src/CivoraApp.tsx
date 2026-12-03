@@ -10,6 +10,24 @@ type User = { id: string; full_name: string; email: string; role: string }
 type Incident = { incident_id: string; title: string; description?: string; incident_type: string; locality: string; city: string; severity: string; status: string; department?: string; reported_at?: string; is_synthetic?: boolean }
 type Complaint = { id: string; complaint_number: string; category: string; description: string; status: string; created_at: string }
 
+type LocationOptions = { states: string[]; cities: { name: string; state: string }[] }
+
+function ExploreIndia({ go }: { go: (screen: Screen) => void }) {
+  const [items, setItems] = useState<Incident[]>([])
+  const [query, setQuery] = useState('')
+  const [state, setState] = useState('')
+  const [city, setCity] = useState('')
+  const [severity, setSeverity] = useState('')
+  const [locations, setLocations] = useState<LocationOptions>({ states: [], cities: [] })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [selected, setSelected] = useState<Incident | null>(null)
+  const cities = locations.cities.filter(item => !state || item.state === state)
+  useEffect(() => { get<LocationOptions>('/incidents/locations').then(setLocations).catch(() => undefined) }, [])
+  useEffect(() => { setLoading(true); const params = new URLSearchParams({ page_size: '24' }); if (state) params.set('state', state); if (city) params.set('city', city); if (severity) params.set('severity', severity); if (query) params.set('search', query); get<{ items: Incident[] }>(`/incidents?${params}`).then(data => { setItems(data.items ?? []); setError('') }).catch(caught => setError(caught instanceof Error ? caught.message : 'Unable to load reports.')).finally(() => setLoading(false)) }, [query, state, city, severity])
+  return <PageFrame eyebrow="SEE" title="Explore India reports" intro="Browse public community reports across India. Records are labelled synthetic until verified city data sources are connected."><div className="explore-toolbar"><label className="civora-search"><Search size={17} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search incidents, localities or cities" /></label><select value={state} onChange={event => { setState(event.target.value); setCity('') }} aria-label="Filter by state"><option value="">All states</option>{locations.states.map(item => <option key={item}>{item}</option>)}</select><select value={city} onChange={event => setCity(event.target.value)} aria-label="Filter by city"><option value="">All cities</option>{cities.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}</select><select value={severity} onChange={event => setSeverity(event.target.value)} aria-label="Filter by severity"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select><button className="civora-secondary" onClick={() => go('map')}><Map size={16} /> Map view</button></div>{error && <div className="civora-alert error"><CircleAlert size={17} />{error} Check that the API is running.</div>}{loading ? <div className="civora-empty"><div className="loading-orbit" /><p>Loading community reports…</p></div> : items.length ? <div className="incident-grid">{items.map(item => <IncidentCard key={item.incident_id} item={item} onView={() => setSelected(item)} />)}</div> : <div className="civora-empty"><Compass size={26} /><h3>No reports found</h3><p>Try another search or filter.</p></div>}{selected && <div className="incident-detail" role="dialog" aria-label="Incident details"><div><span className={`severity-pill ${selected.severity.toLowerCase()}`}>{selected.severity}</span><button className="detail-close" onClick={() => setSelected(null)} aria-label="Close incident details">×</button></div><h2>{selected.title}</h2><p>{selected.description}</p><div className="detail-grid"><span><b>Status</b>{selected.status}</span><span><b>Location</b>{selected.locality}, {selected.city}</span><span><b>Department</b>{selected.department ?? 'Not assigned'}</span><span><b>Source</b>{selected.is_synthetic ? 'Synthetic demo record' : 'Community report'}</span></div></div>}</PageFrame>
+}
+
 async function get<T>(path: string): Promise<T> { const response = await fetch(`${API_URL}${path}`, apiOptions()); if (!response.ok) throw new Error('Unable to load this information right now.'); return response.json() }
 
 export function CivoraApp() {
@@ -23,7 +41,7 @@ export function CivoraApp() {
   return <div className="civora-app">
     <Header user={user} screen={screen} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} go={go} onLogout={logout} onAuth={() => { setAuthMode('login'); go('auth') }} />
     {screen === 'home' && <Landing go={go} />}
-    {screen === 'explore' && <Explore go={go} />}
+    {screen === 'explore' && <ExploreIndia go={go} />}
     {screen === 'map' && <PageFrame eyebrow="SEE" title="Explore your city" intro="See what is happening around you through community reports and location-aware urban information."><MapView /></PageFrame>}
     {screen === 'auth' && <Auth mode={authMode} setMode={setAuthMode} onAuthenticated={(next) => { setUser(next); go('home') }} />}
     {screen === 'report' && (user ? <Report go={go} /> : <Auth mode="login" setMode={setAuthMode} onAuthenticated={(next) => { setUser(next); go('report') }} />)}

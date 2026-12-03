@@ -139,9 +139,16 @@ def test_data_source(source_key: str, db: Session = Depends(get_db)) -> DataSync
     db.add(log); db.commit(); db.refresh(log)
     return log
 
+@router.get("/incidents/locations", tags=["incidents"])
+def incident_locations(db: Session = Depends(get_db)) -> dict:
+    rows = db.execute(select(Incident.state, Incident.city).distinct().order_by(Incident.state, Incident.city)).all()
+    return {"states": sorted({state for state, _ in rows}), "cities": [{"name": city, "state": state} for state, city in rows]}
+
 @router.get("/incidents", response_model=IncidentList, tags=["incidents"])
-def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100), search: str | None = None, city: str = "Meerut", incident_type: str | None = None, severity: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
-    query = select(Incident).where(Incident.city == city)
+def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100), search: str | None = None, state: str | None = None, city: str | None = None, incident_type: str | None = None, severity: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
+    query = select(Incident)
+    if state: query = query.where(Incident.state == state)
+    if city: query = query.where(Incident.city == city)
     if search:
         term = f"%{search.strip()}%"
         query = query.where(
@@ -194,8 +201,9 @@ def ml_evaluation(db: Session = Depends(get_db)) -> dict:
     return evaluation_metrics(db)
 
 @router.get("/maps/incidents", response_model=list[IncidentRead], tags=["maps"])
-def map_incidents(city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> list[Incident]:
+def map_incidents(state: str | None = None, city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> list[Incident]:
     query = select(Incident)
+    if state: query = query.where(Incident.state == state)
     if city: query = query.where(Incident.city == city)
     if search:
         term = f"%{search.strip()}%"
