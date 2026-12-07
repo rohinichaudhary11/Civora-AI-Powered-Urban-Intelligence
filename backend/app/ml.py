@@ -1,6 +1,7 @@
 from datetime import timedelta
 from math import asin, cos, radians, sin, sqrt
-from sqlalchemy import select
+from geoalchemy2 import Geography
+from sqlalchemy import and_, cast, func, or_, select
 from sqlalchemy.orm import Session
 from .models import Incident, MLPrediction
 
@@ -32,7 +33,18 @@ def classify_incident(db: Session, incident: Incident) -> MLPrediction:
 
 def duplicate_candidates(db: Session, incident: Incident, limit: int = 5) -> list[dict]:
     from sklearn.feature_extraction.text import TfidfVectorizer
-    rows = [row for row in db.scalars(select(Incident).where(Incident.id != incident.id)).all()]
+    time_window = Incident.reported_at.between(incident.reported_at - timedelta(days=3), incident.reported_at + timedelta(days=3))
+    latitude_delta = 2 / 111
+    longitude_delta = 2 / (111 * max(cos(radians(incident.latitude)), 0.1))
+    point = cast(func.ST_SetSRID(func.ST_MakePoint(incident.longitude, incident.latitude), 4326), Geography(geometry_type="POINT", srid=4326))
+    spatial_match = func.ST_DWithin(Incident.location, point, 2000)
+    legacy_spatial_match = and_(
+        Incident.location.is_(None),
+        Incident.latitude.between(incident.latitude - latitude_delta, incident.latitude + latitude_delta),
+        Incident.longitude.between(incident.longitude - longitude_delta, incident.longitude + longitude_delta),
+    )
+    candidate_query = select(Incident).where(Incident.id != incident.id, time_window, or_(spatial_match, legacy_spatial_match))
+    rows = [row for row in db.scalars(candidate_query).all()]
     if not rows: return []
     vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
     matrix = vectorizer.fit_transform([f"{incident.title} {incident.description}"] + [f"{row.title} {row.description}" for row in rows])

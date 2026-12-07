@@ -1,6 +1,7 @@
 import random
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete
+from geoalchemy2.elements import WKTElement
 from .db import Base, SessionLocal, engine
 from .models import DataSource, Incident
 from .location_catalog import build_city_catalog
@@ -41,7 +42,7 @@ def build_incidents() -> list[Incident]:
         rainfall = round(random.uniform(0, 110), 1) if incident_type in {"Waterlogging", "Drainage Blockage"} else round(random.uniform(0, 45), 1)
         latitude += random.uniform(-0.035, 0.035)
         longitude += random.uniform(-0.035, 0.035)
-        records.append(Incident(incident_id=f"CV-IND-{index + 1:05d}", title=f"{incident_type} reported near {locality}", description=f"Synthetic demo report describing {incident_type.lower()} observed near {locality}, {city}. This record is generated for product testing and does not represent a real civic event.", incident_type=incident_type, state=state, district=district, city=city, locality=locality, pincode=pincode, latitude=round(latitude, 6), longitude=round(longitude, 6), reported_at=now - timedelta(days=random.randrange(30), hours=random.randrange(24), minutes=random.randrange(60)), severity=severity, status=random.choice(STATUSES), confidence=round(random.uniform(0.72, 0.99), 2), department=DEPARTMENTS[incident_type], rainfall_mm=rainfall, is_synthetic=True))
+        records.append(Incident(incident_id=f"CV-IND-{index + 1:05d}", title=f"{incident_type} reported near {locality}", description=f"Synthetic demo report describing {incident_type.lower()} observed near {locality}, {city}. This record is generated for product testing and does not represent a real civic event.", incident_type=incident_type, state=state, district=district, city=city, locality=locality, pincode=pincode, latitude=round(latitude, 6), longitude=round(longitude, 6), location=WKTElement(f"POINT({longitude} {latitude})", srid=4326), reported_at=now - timedelta(days=random.randrange(30), hours=random.randrange(24), minutes=random.randrange(60)), severity=severity, status=random.choice(STATUSES), confidence=round(random.uniform(0.72, 0.99), 2), department=DEPARTMENTS[incident_type], rainfall_mm=rainfall, is_synthetic=True))
     return records
 
 def main() -> None:

@@ -49,11 +49,21 @@ def search_knowledge(db: Session, query: str, limit: int) -> list[dict]:
         semantic = search_chunks(query, limit)
         if semantic: return [{**item, "excerpt": item.get("content", "")[:500], "retrieval_method": "qdrant-semantic"} for item in semantic]
     except Exception: pass
-    rows = list(db.execute(select(KnowledgeChunk, KnowledgeDocument).join(KnowledgeDocument, KnowledgeDocument.id == KnowledgeChunk.document_id)).all())
+    rows = list(db.execute(select(
+        KnowledgeChunk.id.label("chunk_id"),
+        KnowledgeChunk.content.label("content"),
+        KnowledgeChunk.page_number.label("page_number"),
+        KnowledgeDocument.id.label("document_id"),
+        KnowledgeDocument.title.label("title"),
+        KnowledgeDocument.organisation.label("organisation"),
+        KnowledgeDocument.category.label("category"),
+        KnowledgeDocument.source_url.label("source_url"),
+        KnowledgeDocument.verification_status.label("verification_status"),
+    ).join(KnowledgeDocument, KnowledgeDocument.id == KnowledgeChunk.document_id)).mappings().all())
     if not rows: return []
     from sklearn.feature_extraction.text import TfidfVectorizer
-    contents = [chunk.content for chunk, _ in rows]
+    contents = [row["content"] for row in rows]
     matrix = TfidfVectorizer(stop_words="english").fit_transform(contents + [query])
     scores = (matrix[:-1] @ matrix[-1].T).toarray().ravel()
     ranked = scores.argsort()[::-1][:limit]
-    return [{"document_id": rows[index][1].id, "title": rows[index][1].title, "organisation": rows[index][1].organisation, "category": rows[index][1].category, "source_url": rows[index][1].source_url, "verification_status": rows[index][1].verification_status, "chunk_id": rows[index][0].id, "page_number": rows[index][0].page_number, "excerpt": rows[index][0].content[:500], "relevance": round(float(scores[index]), 4), "retrieval_method": "tfidf-fallback"} for index in ranked if scores[index] > 0]
+    return [{"document_id": rows[index]["document_id"], "title": rows[index]["title"], "organisation": rows[index]["organisation"], "category": rows[index]["category"], "source_url": rows[index]["source_url"], "verification_status": rows[index]["verification_status"], "chunk_id": rows[index]["chunk_id"], "page_number": rows[index]["page_number"], "excerpt": rows[index]["content"][:500], "relevance": round(float(scores[index]), 4), "retrieval_method": "tfidf-fallback"} for index in ranked if scores[index] > 0]

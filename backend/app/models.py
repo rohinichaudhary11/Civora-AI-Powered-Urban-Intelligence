@@ -7,7 +7,7 @@ from .db import Base
 
 class Incident(Base):
     __tablename__ = "incidents"
-    __table_args__ = (Index("ix_incidents_city_reported_at", "city", "reported_at"), Index("ix_incidents_type_severity", "incident_type", "severity"))
+    __table_args__ = (Index("ix_incidents_city_reported_at", "city", "reported_at"), Index("ix_incidents_state_city_reported_at", "state", "city", "reported_at"), Index("ix_incidents_type_severity", "incident_type", "severity"), Index("ix_incidents_location_gist", "location", postgresql_using="gist"))
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     incident_id: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     title: Mapped[str] = mapped_column(String(180))

@@ -92,6 +92,17 @@ def test_map_listing_uses_the_same_paginated_envelope():
     assert body["total_pages"] == 3
 
 
+def test_map_listing_accepts_server_side_radius_filter():
+    main.app.dependency_overrides[get_db] = override_db
+    try:
+        response = client.get("/api/v1/maps/incidents?latitude=28.9845&longitude=77.7064&radius_km=25")
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.json()["page"] == 1
+
+
 def test_empty_incident_page_returns_empty_items_and_zero_pages():
     def empty_db():
         yield PagingDb(total=0)

@@ -1,8 +1,11 @@
 from datetime import datetime, timedelta, timezone
+from math import cos, radians
 from pathlib import Path
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
-from sqlalchemy import func, select
+from geoalchemy2 import Geography
+from geoalchemy2.elements import WKTElement
+from sqlalchemy import and_, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .config import settings
@@ -22,10 +25,11 @@ from .errors import CivoraServiceError
 router = APIRouter(prefix="/api/v1")
 
 
-def _paginate_incidents(query, db: Session, page: int, page_size: int) -> IncidentList:
+def _paginate_incidents(query, db: Session, page: int, page_size: int, ordering=None) -> IncidentList:
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    ordering = ordering or (Incident.reported_at.desc(), Incident.id.desc())
     items = db.scalars(
-        query.order_by(Incident.reported_at.desc(), Incident.id.desc())
+        query.order_by(*ordering)
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
@@ -161,7 +165,9 @@ def incident_locations(db: Session = Depends(get_db)) -> dict:
 
 @router.post("/incidents", response_model=IncidentRead, status_code=201, tags=["incidents"])
 def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)) -> Incident:
-    incident = Incident(**payload.model_dump())
+    values = payload.model_dump()
+    values["location"] = WKTElement(f"POINT({payload.longitude} {payload.latitude})", srid=4326)
+    incident = Incident(**values)
     db.add(incident)
     try:
         db.commit()
@@ -230,7 +236,7 @@ def ml_evaluation(db: Session = Depends(get_db)) -> dict:
     except Exception as error: raise CivoraServiceError("ML_EVALUATION_FAILED", "Model evaluation is temporarily unavailable") from error
 
 @router.get("/maps/incidents", response_model=IncidentList, tags=["maps"])
-def map_incidents(page: int = Query(1, ge=1), page_size: int = Query(settings.default_page_size, ge=1, le=settings.max_page_size), state: str | None = None, city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
+def map_incidents(page: int = Query(1, ge=1), page_size: int = Query(settings.default_page_size, ge=1, le=settings.max_page_size), state: str | None = None, city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, latitude: float | None = Query(None, ge=-90, le=90), longitude: float | None = Query(None, ge=-180, le=180), radius_km: float = Query(25, gt=0, le=100), db: Session = Depends(get_db)) -> IncidentList:
     query = select(Incident)
     if state: query = query.where(Incident.state == state)
     if city: query = query.where(Incident.city == city)
@@ -240,20 +246,36 @@ def map_incidents(page: int = Query(1, ge=1), page_size: int = Query(settings.de
     if severity: query = query.where(Incident.severity == severity)
     if incident_type: query = query.where(Incident.incident_type == incident_type)
     if status: query = query.where(Incident.status == status)
+    if (latitude is None) != (longitude is None):
+        raise HTTPException(status_code=422, detail="latitude and longitude must be provided together")
+    if latitude is not None and longitude is not None:
+        point = cast(func.ST_SetSRID(func.ST_MakePoint(longitude, latitude), 4326), Geography(geometry_type="POINT", srid=4326))
+        query = query.where(func.ST_DWithin(Incident.location, point, radius_km * 1000))
+        return _paginate_incidents(query, db, page, page_size, (func.ST_Distance(Incident.location, point), Incident.reported_at.desc(), Incident.id.desc()))
     return _paginate_incidents(query, db, page, page_size)
 
 @router.get("/dashboard/summary", response_model=DashboardSummary, tags=["dashboard"])
 def dashboard_summary(city: str = "Meerut", db: Session = Depends(get_db)) -> DashboardSummary:
-    rows = db.scalars(select(Incident).where(Incident.city == city)).all()
-    active = [row for row in rows if row.status not in {"Resolved", "Rejected"}]
-    critical = [row for row in active if row.severity == "Critical"]
-    return DashboardSummary(city=city, active_incidents=len(active), critical_incidents=len(critical), affected_locations=len({row.locality for row in active}), high_risk_zones=len({row.locality for row in active if row.severity in {"Critical", "High"}}), pending_actions=sum(row.status in {"New", "AI Analysed", "Awaiting Approval"} for row in active), synthetic_data=all(row.is_synthetic for row in rows) if rows else True)
+    active = Incident.status.not_in(("Resolved", "Rejected"))
+    critical = and_(active, Incident.severity == "Critical")
+    high_risk = and_(active, Incident.severity.in_(("Critical", "High")))
+    pending = and_(active, Incident.status.in_(("New", "AI Analysed", "Awaiting Approval")))
+    stats = db.execute(select(
+        func.count(Incident.id).label("total"),
+        func.count(Incident.id).filter(active).label("active"),
+        func.count(Incident.id).filter(critical).label("critical"),
+        func.count(func.distinct(Incident.locality)).filter(active).label("locations"),
+        func.count(func.distinct(Incident.locality)).filter(high_risk).label("risk_zones"),
+        func.count(Incident.id).filter(pending).label("pending"),
+        func.bool_and(Incident.is_synthetic).label("synthetic"),
+    ).where(Incident.city == city)).one()
+    return DashboardSummary(city=city, active_incidents=stats.active, critical_incidents=stats.critical, affected_locations=stats.locations, high_risk_zones=stats.risk_zones, pending_actions=stats.pending, synthetic_data=bool(stats.synthetic) if stats.total else True)
 
 @router.get("/dashboard/trends", response_model=list[TrendPoint], tags=["dashboard"])
 def dashboard_trends(city: str = "Meerut", days: int = Query(7, ge=1, le=31), db: Session = Depends(get_db)) -> list[TrendPoint]:
     start = datetime.now(timezone.utc) - timedelta(days=days - 1)
-    rows = db.scalars(select(Incident).where(Incident.city == city, Incident.reported_at >= start)).all()
     counts = {(start + timedelta(days=i)).date().isoformat(): 0 for i in range(days)}
+    rows = db.execute(select(func.date(Incident.reported_at).label("date"), func.count(Incident.id).label("count")).where(Incident.city == city, Incident.reported_at >= start).group_by(func.date(Incident.reported_at))).all()
     for row in rows:
-        if row.reported_at.date().isoformat() in counts: counts[row.reported_at.date().isoformat()] += 1
+        if str(row.date) in counts: counts[str(row.date)] = row.count
     return [TrendPoint(date=key, count=value) for key, value in counts.items()]
