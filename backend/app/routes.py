@@ -16,6 +16,7 @@ from .models import KnowledgeDocument
 from .agentic import start_investigation, decide_run
 from .rpa import create_portal_action
 from .analytics import summary as analytics_summary, csv_export, heatmap, pdf_report
+from .errors import CivoraServiceError
 
 router = APIRouter(prefix="/api/v1")
 
@@ -101,12 +102,13 @@ def delete_knowledge_document(document_id: str, db: Session = Depends(get_db)) -
 def reindex_knowledge_document(document_id: str, db: Session = Depends(get_db)) -> dict:
     try: reindex_document(db, document_id)
     except ValueError as error: raise HTTPException(status_code=404, detail=str(error)) from error
-    except Exception as error: raise HTTPException(status_code=503, detail=f"Vector indexing unavailable: {error}") from error
+    except Exception as error: raise CivoraServiceError("RAG_INDEXING_FAILED", "Knowledge indexing is temporarily unavailable") from error
     return {"status": "reindexed", "document_id": document_id, "retrieval_method": "qdrant-semantic"}
 
 @router.post("/knowledge/search", tags=["knowledge"])
 def search_knowledge_documents(payload: KnowledgeSearchRequest, db: Session = Depends(get_db)) -> list[dict]:
-    return search_knowledge(db, payload.query, payload.limit)
+    try: return search_knowledge(db, payload.query, payload.limit)
+    except Exception as error: raise CivoraServiceError("RAG_RETRIEVAL_FAILED", "Knowledge retrieval is temporarily unavailable") from error
 
 @router.get("/impact-network", tags=["impact-network"])
 def impact_network(city: str = "Meerut", db: Session = Depends(get_db)) -> dict:
@@ -190,13 +192,15 @@ def get_incident(incident_id: str, db: Session = Depends(get_db)) -> Incident:
 def classify_incident_route(incident_id: str, db: Session = Depends(get_db)) -> MLPredictionRead:
     incident = db.scalar(select(Incident).where(Incident.incident_id == incident_id))
     if incident is None: raise HTTPException(status_code=404, detail="Incident not found")
-    return classify_incident(db, incident)
+    try: return classify_incident(db, incident)
+    except Exception as error: raise CivoraServiceError("ML_PREDICTION_FAILED", "Incident classification is temporarily unavailable") from error
 
 @router.post("/incidents/{incident_id}/detect-duplicates", response_model=list[DuplicateCandidate], tags=["machine-learning"])
 def detect_duplicates(incident_id: str, db: Session = Depends(get_db)) -> list[dict]:
     incident = db.scalar(select(Incident).where(Incident.incident_id == incident_id))
     if incident is None: raise HTTPException(status_code=404, detail="Incident not found")
-    return duplicate_candidates(db, incident)
+    try: return duplicate_candidates(db, incident)
+    except Exception as error: raise CivoraServiceError("ML_DUPLICATE_DETECTION_FAILED", "Duplicate detection is temporarily unavailable") from error
 
 @router.get("/incidents/{incident_id}/risk", response_model=RiskAssessment, tags=["machine-learning"])
 def assess_incident_risk(incident_id: str, db: Session = Depends(get_db)) -> dict:
@@ -207,11 +211,13 @@ def assess_incident_risk(incident_id: str, db: Session = Depends(get_db)) -> dic
 
 @router.get("/analytics/anomalies", tags=["machine-learning"])
 def incident_anomalies(city: str = "Meerut", db: Session = Depends(get_db)) -> list[dict]:
-    return anomaly_summary(db, city)
+    try: return anomaly_summary(db, city)
+    except Exception as error: raise CivoraServiceError("ML_ANOMALY_FAILED", "Incident anomaly analysis is temporarily unavailable") from error
 
 @router.get("/ml/evaluation", tags=["machine-learning"])
 def ml_evaluation(db: Session = Depends(get_db)) -> dict:
-    return evaluation_metrics(db)
+    try: return evaluation_metrics(db)
+    except Exception as error: raise CivoraServiceError("ML_EVALUATION_FAILED", "Model evaluation is temporarily unavailable") from error
 
 @router.get("/maps/incidents", response_model=list[IncidentRead], tags=["maps"])
 def map_incidents(state: str | None = None, city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> list[Incident]:
