@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from .config import settings
 from .db import get_db
 from .models import DataSource, DataSyncLog, Incident, AgentRun, AgentExecutionLog, ApprovalRequest, PortalAction
 from .schemas import DashboardSummary, DataSourceRead, DataSyncLogRead, DuplicateCandidate, IncidentCreate, IncidentList, IncidentRead, KnowledgeDocumentCreate, KnowledgeDocumentRead, KnowledgeSearchRequest, MLPredictionRead, RiskAssessment, TrendPoint, AgentRunRequest, ApprovalDecision, AgentRunRead, AgentLogRead, PortalActionRequest, PortalActionRead
@@ -19,6 +20,17 @@ from .analytics import summary as analytics_summary, csv_export, heatmap, pdf_re
 from .errors import CivoraServiceError
 
 router = APIRouter(prefix="/api/v1")
+
+
+def _paginate_incidents(query, db: Session, page: int, page_size: int) -> IncidentList:
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    items = db.scalars(
+        query.order_by(Incident.reported_at.desc(), Incident.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    total_pages = (total + page_size - 1) // page_size if total else 0
+    return IncidentList(items=items, total=total, page=page, page_size=page_size, total_pages=total_pages)
 
 @router.post("/agents/runs", response_model=AgentRunRead, tags=["agentic-ai"])
 def create_agent_run(payload: AgentRunRequest, db: Session = Depends(get_db)) -> AgentRun:
@@ -160,7 +172,7 @@ def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)) -> I
     return incident
 
 @router.get("/incidents", response_model=IncidentList, tags=["incidents"])
-def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=500), search: str | None = None, state: str | None = None, city: str | None = None, incident_type: str | None = None, severity: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
+def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(settings.default_page_size, ge=1, le=settings.max_page_size), search: str | None = None, state: str | None = None, city: str | None = None, incident_type: str | None = None, severity: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
     query = select(Incident)
     if state: query = query.where(Incident.state == state)
     if city: query = query.where(Incident.city == city)
@@ -178,9 +190,7 @@ def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, 
     if incident_type: query = query.where(Incident.incident_type == incident_type)
     if severity: query = query.where(Incident.severity == severity)
     if status: query = query.where(Incident.status == status)
-    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
-    items = db.scalars(query.order_by(Incident.reported_at.desc()).offset((page - 1) * page_size).limit(page_size)).all()
-    return IncidentList(items=items, total=total, page=page, page_size=page_size)
+    return _paginate_incidents(query, db, page, page_size)
 
 @router.get("/incidents/{incident_id}", response_model=IncidentRead, tags=["incidents"])
 def get_incident(incident_id: str, db: Session = Depends(get_db)) -> Incident:
@@ -219,8 +229,8 @@ def ml_evaluation(db: Session = Depends(get_db)) -> dict:
     try: return evaluation_metrics(db)
     except Exception as error: raise CivoraServiceError("ML_EVALUATION_FAILED", "Model evaluation is temporarily unavailable") from error
 
-@router.get("/maps/incidents", response_model=list[IncidentRead], tags=["maps"])
-def map_incidents(state: str | None = None, city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> list[Incident]:
+@router.get("/maps/incidents", response_model=IncidentList, tags=["maps"])
+def map_incidents(page: int = Query(1, ge=1), page_size: int = Query(settings.default_page_size, ge=1, le=settings.max_page_size), state: str | None = None, city: str | None = None, search: str | None = None, severity: str | None = None, incident_type: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
     query = select(Incident)
     if state: query = query.where(Incident.state == state)
     if city: query = query.where(Incident.city == city)
@@ -230,7 +240,7 @@ def map_incidents(state: str | None = None, city: str | None = None, search: str
     if severity: query = query.where(Incident.severity == severity)
     if incident_type: query = query.where(Incident.incident_type == incident_type)
     if status: query = query.where(Incident.status == status)
-    return list(db.scalars(query.order_by(Incident.reported_at.desc())).all())
+    return _paginate_incidents(query, db, page, page_size)
 
 @router.get("/dashboard/summary", response_model=DashboardSummary, tags=["dashboard"])
 def dashboard_summary(city: str = "Meerut", db: Session = Depends(get_db)) -> DashboardSummary:

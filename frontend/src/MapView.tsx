@@ -8,6 +8,7 @@ import 'leaflet/dist/leaflet.css'
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8001/api/v1'
 const INDIA_CENTER: [number, number] = [22.5, 79]
 type MapIncident = { incident_id: string; title: string; incident_type: string; locality: string; city: string; severity: string; status: string; latitude: number; longitude: number; rainfall_mm: number; department: string; confidence: number; is_synthetic: boolean }
+type MapIncidentPage = { items: MapIncident[]; total: number; page: number; page_size: number; total_pages: number }
 type LocationOptions = { states: string[]; cities: { name: string; state: string }[] }
 const severityColors: Record<string, string> = { Critical: '#dc2626', High: '#d97706', Medium: '#2563eb', Low: '#15803d' }
 const incidentIcon = (severity: string) => divIcon({ className: 'incident-pin-wrap', html: `<span class="incident-pin" style="--pin-color:${severityColors[severity] ?? '#64748b'}"><span></span></span>`, iconSize: [28, 36], iconAnchor: [14, 34], popupAnchor: [0, -30] })
@@ -59,8 +60,8 @@ export function MapView() {
   const [currentLocation, setCurrentLocation] = useState<[number, number] | null>(null)
   const locations = useQuery<LocationOptions>({ queryKey: ['incident-locations'], queryFn: async () => (await fetch(`${API_URL}/incidents/locations`)).json() })
   const cities = (locations.data?.cities ?? []).filter(item => !state || item.state === state)
-  const incidents = useQuery<MapIncident[]>({ queryKey: ['map-incidents', search, state, city, severity], queryFn: async () => { const params = new URLSearchParams(); if (search.trim()) params.set('search', search.trim()); if (state) params.set('state', state); if (city) params.set('city', city); if (severity) params.set('severity', severity); const response = await fetch(`${API_URL}/maps/incidents?${params}`); if (!response.ok) throw new Error('Unable to load mapped incidents.'); return response.json() } })
-  const allRows = incidents.data ?? []
+  const incidents = useQuery<MapIncidentPage>({ queryKey: ['map-incidents', search, state, city, severity], queryFn: async () => { const params = new URLSearchParams({ page: '1', page_size: '500' }); if (search.trim()) params.set('search', search.trim()); if (state) params.set('state', state); if (city) params.set('city', city); if (severity) params.set('severity', severity); const response = await fetch(`${API_URL}/maps/incidents?${params}`); if (!response.ok) throw new Error('Unable to load mapped incidents.'); return response.json() } })
+  const allRows = incidents.data?.items ?? []
   const rows = currentLocation ? allRows.filter((incident) => distanceInKm(currentLocation, [incident.latitude, incident.longitude]) <= 25) : allRows
   useEffect(() => { const handleLocation = (event: Event) => setCurrentLocation((event as CustomEvent<[number, number]>).detail); window.addEventListener('civora-location', handleLocation); return () => window.removeEventListener('civora-location', handleLocation) }, [])
   useEffect(() => { if (selected && !rows.some((incident) => incident.incident_id === selected.incident_id)) setSelected(null) }, [selected, rows])

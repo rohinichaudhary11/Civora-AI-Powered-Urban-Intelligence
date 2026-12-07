@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     smtp_sender: str | None = None
     dev_email_outbox: bool = True
     upload_dir: str = "runtime/uploads"
+    default_page_size: int = 25
+    max_page_size: int = 500
 
     @model_validator(mode="after")
     def validate_production_secret(self):
@@ -30,6 +32,8 @@ class Settings(BaseSettings):
             raise ValueError("AUTH_SECRET must be a strong 32+ character production secret")
         if self.environment.lower() == "production" and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true in production")
+        if self.default_page_size < 1 or self.max_page_size < 1 or self.default_page_size > self.max_page_size:
+            raise ValueError("DEFAULT_PAGE_SIZE and MAX_PAGE_SIZE must be positive, with DEFAULT_PAGE_SIZE no greater than MAX_PAGE_SIZE")
         return self
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
