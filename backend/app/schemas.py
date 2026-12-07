@@ -1,5 +1,109 @@
-from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field
+import math
+from datetime import datetime, timezone
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+INCIDENT_CATEGORIES = frozenset({
+    "Waterlogging",
+    "Road Damage",
+    "Garbage Accumulation",
+    "Drainage Blockage",
+    "Tree Fall",
+    "Public Transport Disruption",
+    "Other",
+})
+INCIDENT_SEVERITIES = frozenset({"Low", "Medium", "High", "Critical"})
+INCIDENT_STATUSES = frozenset({
+    "New",
+    "AI Analysed",
+    "Under Investigation",
+    "Assigned",
+    "In Progress",
+    "Resolved",
+})
+
+
+def _required_text(value: Any, field_name: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field_name} must be a string")
+    value = value.strip()
+    if not value:
+        raise ValueError(f"{field_name} must not be empty")
+    return value
+
+
+class IncidentCreate(BaseModel):
+    """Validated write model for incident ingestion."""
+
+    incident_id: str = Field(min_length=1, max_length=32)
+    title: str = Field(min_length=3, max_length=180)
+    description: str = Field(min_length=10, max_length=5000)
+    incident_type: str = Field(max_length=40)
+    state: str = Field(default="Uttar Pradesh", min_length=2, max_length=80)
+    district: str = Field(default="Meerut", min_length=2, max_length=80)
+    city: str = Field(default="Meerut", min_length=2, max_length=80)
+    locality: str = Field(min_length=2, max_length=100)
+    pincode: str = Field(pattern=r"^\d{6}$")
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    reported_at: datetime
+    severity: str
+    status: str = "New"
+    source: str = Field(default="API", min_length=2, max_length=50)
+    confidence: float = Field(default=1, ge=0, le=1)
+    department: str = Field(default="Municipal Corporation", min_length=2, max_length=80)
+    rainfall_mm: float = Field(default=0, ge=0)
+    is_synthetic: bool = False
+
+    @field_validator("incident_id", "title", "description", "state", "district", "city", "locality", "source", "department", mode="before")
+    @classmethod
+    def strip_text(cls, value: Any, info) -> str:
+        return _required_text(value, info.field_name)
+
+    @field_validator("incident_type", "severity", "status", mode="before")
+    @classmethod
+    def validate_enum_text(cls, value: Any, info) -> str:
+        return _required_text(value, info.field_name)
+
+    @field_validator("incident_type")
+    @classmethod
+    def validate_category(cls, value: str) -> str:
+        if value not in INCIDENT_CATEGORIES:
+            choices = ", ".join(sorted(INCIDENT_CATEGORIES))
+            raise ValueError(f"incident_type must be one of: {choices}")
+        return value
+
+    @field_validator("severity")
+    @classmethod
+    def validate_severity(cls, value: str) -> str:
+        if value not in INCIDENT_SEVERITIES:
+            raise ValueError(f"severity must be one of: {', '.join(sorted(INCIDENT_SEVERITIES))}")
+        return value
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, value: str) -> str:
+        if value not in INCIDENT_STATUSES:
+            raise ValueError(f"status must be one of: {', '.join(sorted(INCIDENT_STATUSES))}")
+        return value
+
+    @field_validator("latitude", "longitude", "confidence", "rainfall_mm")
+    @classmethod
+    def validate_finite_number(cls, value: float) -> float:
+        if not math.isfinite(value):
+            raise ValueError("must be a finite number")
+        return value
+
+    @field_validator("reported_at")
+    @classmethod
+    def validate_reported_at(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("reported_at must include a timezone offset")
+        if value > datetime.now(timezone.utc):
+            raise ValueError("reported_at cannot be in the future")
+        return value
 
 class IncidentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)

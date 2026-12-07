@@ -3,10 +3,11 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .db import get_db
 from .models import DataSource, DataSyncLog, Incident, AgentRun, AgentExecutionLog, ApprovalRequest, PortalAction
-from .schemas import DashboardSummary, DataSourceRead, DataSyncLogRead, DuplicateCandidate, IncidentList, IncidentRead, KnowledgeDocumentCreate, KnowledgeDocumentRead, KnowledgeSearchRequest, MLPredictionRead, RiskAssessment, TrendPoint, AgentRunRequest, ApprovalDecision, AgentRunRead, AgentLogRead, PortalActionRequest, PortalActionRead
+from .schemas import DashboardSummary, DataSourceRead, DataSyncLogRead, DuplicateCandidate, IncidentCreate, IncidentList, IncidentRead, KnowledgeDocumentCreate, KnowledgeDocumentRead, KnowledgeSearchRequest, MLPredictionRead, RiskAssessment, TrendPoint, AgentRunRequest, ApprovalDecision, AgentRunRead, AgentLogRead, PortalActionRequest, PortalActionRead
 from .ml import anomaly_summary, classify_incident, duplicate_candidates, evaluation_metrics, risk_assessment
 from .impact import build_impact_network
 from .knowledge import extract_upload, ingest_document, reindex_document, search_knowledge
@@ -143,6 +144,18 @@ def test_data_source(source_key: str, db: Session = Depends(get_db)) -> DataSync
 def incident_locations(db: Session = Depends(get_db)) -> dict:
     rows = db.execute(select(Incident.state, Incident.city).distinct().order_by(Incident.state, Incident.city)).all()
     return {"states": sorted({state for state, _ in rows}), "cities": [{"name": city, "state": state} for state, city in rows]}
+
+@router.post("/incidents", response_model=IncidentRead, status_code=201, tags=["incidents"])
+def create_incident(payload: IncidentCreate, db: Session = Depends(get_db)) -> Incident:
+    incident = Incident(**payload.model_dump())
+    db.add(incident)
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="An incident with this incident_id already exists") from error
+    db.refresh(incident)
+    return incident
 
 @router.get("/incidents", response_model=IncidentList, tags=["incidents"])
 def list_incidents(page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=500), search: str | None = None, state: str | None = None, city: str | None = None, incident_type: str | None = None, severity: str | None = None, status: str | None = None, db: Session = Depends(get_db)) -> IncidentList:
