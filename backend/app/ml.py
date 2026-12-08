@@ -80,16 +80,6 @@ def anomaly_summary(db: Session, city: str = "Meerut") -> list[dict]:
     return [{"date": date, "count": by_day[date], "anomaly": bool(label == -1), "score": round(float(-scores[index]), 4)} for index, (date, label) in enumerate(zip(dates, model.predict(counts)))]
 
 def evaluation_metrics(db: Session) -> dict:
-    from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.metrics import accuracy_score, classification_report
-    rows = list(db.scalars(select(Incident).order_by(Incident.id)).all())
-    texts = [f"{row.title} {row.description}" for row in rows]
-    labels = [row.incident_type for row in rows]
-    vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
-    matrix = vectorizer.fit_transform(texts)
-    model = LogisticRegression(max_iter=500, solver="liblinear", random_state=20261128)
-    model.fit(matrix, labels)
-    predicted = model.predict(matrix)
-    report = classification_report(labels, predicted, output_dict=True, zero_division=0)
-    return {"model_name": MODEL_NAME, "model_version": MODEL_VERSION, "evaluation_type": "training-set diagnostic", "accuracy": round(float(accuracy_score(labels, predicted)), 4), "macro_f1": round(float(report["macro avg"]["f1-score"]), 4), "classes": sorted(set(labels)), "synthetic_training_data": all(row.is_synthetic for row in rows), "limitation": "Training-set metrics are optimistic; collect labelled real-world data before production use."}
+    from .model_evaluation import evaluate_database
+
+    return evaluate_database(db)
