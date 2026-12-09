@@ -53,3 +53,46 @@ class RoleSerializer(serializers.ModelSerializer):
 
     def get_public_registration(self, obj):
         return obj.role_name == "Citizen"
+
+
+class UserStatusSerializer(serializers.Serializer):
+    account_status = serializers.ChoiceField(choices=("active", "inactive", "approved", "rejected", "pending"))
+
+
+class RoleUpdateSerializer(serializers.Serializer):
+    role = serializers.CharField()
+
+
+class InvitationCreateSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    role = serializers.CharField()
+    expires_in_hours = serializers.IntegerField(default=72, min_value=1, max_value=720)
+
+
+class InvitationSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    email = serializers.EmailField()
+    role = serializers.CharField()
+    expires_at = serializers.DateTimeField()
+    used_at = serializers.DateTimeField(allow_null=True)
+    revoked_at = serializers.DateTimeField(allow_null=True)
+    created_at = serializers.DateTimeField(allow_null=True)
+
+
+class InvitationRegistrationSerializer(serializers.Serializer):
+    token = serializers.CharField(min_length=20)
+    full_name = serializers.CharField(min_length=2, max_length=160)
+    phone = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    password = serializers.CharField(min_length=8, max_length=128, write_only=True)
+    confirm_password = serializers.CharField(min_length=8, max_length=128, write_only=True)
+    terms_accepted = serializers.BooleanField(default=False)
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    token = serializers.CharField(min_length=20)
+    password = serializers.CharField(min_length=8, max_length=128, write_only=True)
+    confirm_password = serializers.CharField(min_length=8, max_length=128, write_only=True)
