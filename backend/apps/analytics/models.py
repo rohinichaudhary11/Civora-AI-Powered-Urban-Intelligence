@@ -1,1 +1,1 @@
-"""Analytics has no additional tables in the existing schema."""
+"""Analytics is computed from the existing incident and source tables."""
