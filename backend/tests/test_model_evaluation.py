@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 
@@ -13,9 +14,10 @@ def records():
     return values
 
 
-def test_evaluation_is_stratified_and_reproducible(tmp_path):
+def test_evaluation_is_stratified_and_reproducible():
     config = EvaluationConfig(test_size=0.33, random_state=17)
-    first = evaluate_records(records(), config=config, output_dir=tmp_path)
+    output_dir = Path(__file__).resolve().parents[1] / "runtime" / "test-model-evaluation"
+    first = evaluate_records(records(), config=config, output_dir=output_dir)
     second = evaluate_records(records(), config=config)
 
     assert first["metrics"] == second["metrics"]
@@ -23,9 +25,9 @@ def test_evaluation_is_stratified_and_reproducible(tmp_path):
     assert first["dataset"]["train_records"] == 12
     assert first["dataset"]["test_records"] == 6
     assert all(item["test_support"] == 2 for item in first["class_wise_performance"])
-    assert (tmp_path / "evaluation.json").exists()
-    assert (tmp_path / "evaluation_report.md").exists()
-    assert (tmp_path / "confusion_matrix.png").exists()
+    assert (output_dir / "evaluation.json").exists()
+    assert (output_dir / "evaluation_report.md").exists()
+    assert (output_dir / "confusion_matrix.png").exists()
 
 
 def test_evaluation_rejects_singleton_class_for_stratification():
