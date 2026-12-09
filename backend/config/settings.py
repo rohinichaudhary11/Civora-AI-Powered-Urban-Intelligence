@@ -7,6 +7,7 @@ reviewed schema comparison authorizes managed migrations.
 
 from pathlib import Path
 from urllib.parse import quote, urlparse
+import os
 
 from dotenv import load_dotenv
 
@@ -26,6 +27,12 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 
 USE_GEODJANGO = env_bool("USE_GEODJANGO", False)
+GDAL_LIBRARY_PATH = env("GDAL_LIBRARY_PATH", "") or None
+GEOS_LIBRARY_PATH = env("GEOS_LIBRARY_PATH", "") or None
+if os.name == "nt" and GDAL_LIBRARY_PATH:
+    _geo_dll_directory = str(Path(GDAL_LIBRARY_PATH).resolve().parent)
+    if Path(_geo_dll_directory).is_dir() and hasattr(os, "add_dll_directory"):
+        os.add_dll_directory(_geo_dll_directory)
 
 
 def database_config() -> dict[str, object]:
@@ -162,3 +169,7 @@ MIGRATION_MODULES = {
     "knowledge_base": None,
     "ai_assistant": None,
 }
+import os
+
+GDAL_LIBRARY_PATH = r"C:\OSGeo4W\bin\gdal313.dll"
+GEOS_LIBRARY_PATH = r"C:\OSGeo4W\bin\geos_c.dll"
