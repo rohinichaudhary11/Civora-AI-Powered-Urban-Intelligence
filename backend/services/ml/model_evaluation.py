@@ -1,6 +1,6 @@
 """Leakage-safe evaluation for Civora's existing incident classifier.
 
-The production classifier in :mod:`app.ml` uses word and bigram TF-IDF followed
+The production classifier uses word and bigram TF-IDF followed
 by Logistic Regression.  This module evaluates that same configuration on a
 reproducible, stratified holdout.  The vectorizer is inside a Pipeline so its
 vocabulary and IDF weights are learned from the training partition only.
@@ -98,7 +98,7 @@ def evaluate_records(
 ) -> dict[str, Any]:
     """Evaluate labelled incident records and optionally export the results.
 
-    ``rows`` can be SQLAlchemy ``Incident`` objects or any objects with
+    ``rows`` can be Django ``Incident`` objects or any objects with
     ``title``, ``description``, ``incident_type``, and optional
     ``is_synthetic`` attributes.  The returned values contain only JSON-safe
     types, making the result suitable for the existing API endpoint.
@@ -341,25 +341,18 @@ def render_confusion_matrix(values: list[list[int]], labels: list[str], path: st
     image.save(path)
 
 
-def evaluate_database(db: Any, output_dir: str | Path | None = None) -> dict[str, Any]:
-    """Evaluate the existing database-backed Incident dataset."""
-
-    from sqlalchemy import select
-
-    from .models import Incident
-
-    rows = list(db.scalars(select(Incident).order_by(Incident.id)).all())
-    return evaluate_records(rows, output_dir=output_dir)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default="runtime/evaluation", help="Directory for evaluation artifacts")
     args = parser.parse_args()
-    from .db import SessionLocal
+    import os
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+    from django import setup
 
-    with SessionLocal() as db:
-        paths = export_evaluation(evaluate_database(db), args.output_dir)
+    setup()
+    from apps.incidents.models import Incident
+
+    paths = export_evaluation(evaluate_records(Incident.objects.order_by("id")), args.output_dir)
     print(json.dumps(paths, indent=2))
 
 

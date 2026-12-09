@@ -1,7 +1,6 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from app.agentic import build_investigation_graph
 from apps.ai_assistant.models import AgentExecutionLog, AgentRun, ApprovalRequest
 from apps.incidents.models import Incident
 

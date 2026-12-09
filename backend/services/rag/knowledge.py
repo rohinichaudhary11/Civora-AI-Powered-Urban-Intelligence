@@ -3,9 +3,9 @@ from hashlib import sha256
 from django.db import transaction
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from app.knowledge import extract_upload
-from app.vector_store import delete_document as delete_vector_document
-from app.vector_store import index_chunks, search_chunks
+from services.rag.document import extract_upload
+from services.rag.vector_store import delete_document as delete_vector_document
+from services.rag.vector_store import index_chunks, search_chunks
 from apps.knowledge_base.models import KnowledgeChunk, KnowledgeDocument
 
 

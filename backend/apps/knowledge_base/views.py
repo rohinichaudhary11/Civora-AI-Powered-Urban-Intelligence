@@ -28,7 +28,7 @@ class KnowledgeUploadView(APIView):
         if upload.size > 10 * 1024 * 1024:
             return Response({"detail": "Document exceeds the 10 MB limit"}, status=413)
         try:
-            from app.knowledge import extract_upload
+            from services.rag.document import extract_upload
 
             content, page_chunks = extract_upload(upload.name, upload.read())
         except (ValueError, UnicodeDecodeError) as error:

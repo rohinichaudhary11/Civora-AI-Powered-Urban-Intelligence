@@ -13,7 +13,6 @@ Understand what is happening around you, make sense of city signals, and partici
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
   <img src="https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white" alt="Leaflet">
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn">
   <img src="https://img.shields.io/badge/LangGraph-1C1C1C?style=flat-square&logoColor=white" alt="LangGraph">
@@ -161,7 +160,7 @@ python -m pytest -q
 ```text
 .
 ├── frontend/            # Citizen-facing Civora web experience
-├── backend/             # Django/DRF API, compatibility services, and legacy transition code
+├── backend/             # Django/DRF API and domain services
 ├── docker-compose.yml   # Local PostgreSQL/PostGIS and Qdrant services
 └── README.md
 ```
@@ -174,13 +173,12 @@ Civora is an evolving prototype. Some development and demonstration flows use sy
 
 Civora is actively evolving across citizen services, urban intelligence, mapping, knowledge retrieval, analytics, and deployment workflows.
 
-## Backend migration status
+## Backend status
 
-The Django/DRF compatibility backend is being migrated incrementally while the existing
-Alembic-owned PostgreSQL/PostGIS schema remains authoritative. The deployment compose
-file enables Django with `DJANGO_ENABLED=true` and `USE_GEODJANGO=true`; local Windows
-development can use `USE_GEODJANGO=false` when native GDAL libraries are unavailable.
-No destructive database migration is performed by this transition layer.
+Civora runs on Django and Django REST Framework with PostgreSQL/PostGIS. The backend
+uses environment-based configuration, GeoDjango-compatible spatial services, and
+Gunicorn in production. Existing production tables are preserved through explicit,
+reviewed Django model mappings and non-destructive migrations.
 
 ## 📄 Project note
 

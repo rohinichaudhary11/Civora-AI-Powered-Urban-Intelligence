@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from app.model_evaluation import EvaluationConfig, evaluate_records
+from services.ml.model_evaluation import EvaluationConfig, evaluate_records
 
 
 def records():

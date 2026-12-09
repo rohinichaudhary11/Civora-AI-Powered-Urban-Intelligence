@@ -1,9 +1,4 @@
-"""Environment-based Django settings for Civora.
-
-The compatibility models in the first migration stage are unmanaged. Django is
-therefore read-only with respect to the existing Alembic-owned schema until a
-reviewed schema comparison authorizes managed migrations.
-"""
+"""Environment-based Django settings for Civora."""
 
 from pathlib import Path
 from urllib.parse import quote, urlparse
@@ -145,10 +140,8 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "apps.core.exceptions.exception_handler",
 }
 
-# The legacy role_permissions table uses a two-column primary key. Django 5.1
-# cannot express composite primary keys; this unmanaged compatibility model
-# intentionally keeps the legacy role column as its identity and is not used
-# for writes until a dedicated compatibility strategy is approved.
+# The role_permissions table uses a two-column primary key. Django 5.1 cannot
+# express composite primary keys, so the mapped model is read-only.
 SILENCED_SYSTEM_CHECKS = ["fields.W342"]
 
 QDRANT_URL = env("QDRANT_URL", "http://localhost:6333")
@@ -158,7 +151,8 @@ EMBEDDING_MODEL = env("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 SEMANTIC_SIMILARITY_THRESHOLD = float(env("SEMANTIC_SIMILARITY_THRESHOLD", "0.35"))
 UPLOAD_DIR = BASE_DIR / env("UPLOAD_DIR", "runtime/uploads")
 
-# The existing Alembic schema remains authoritative in this compatibility stage.
+# Existing production tables remain authoritative; Django models map them
+# without destructive schema replacement.
 MIGRATION_MODULES = {
     "core": None,
     "accounts": None,

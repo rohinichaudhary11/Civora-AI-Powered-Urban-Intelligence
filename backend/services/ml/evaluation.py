@@ -1,4 +1,4 @@
-from app.model_evaluation import evaluate_records
+from services.ml.model_evaluation import evaluate_records
 
 from apps.incidents.models import Incident
 

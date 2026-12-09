@@ -24,18 +24,15 @@ commands. The expected spatial result is `POINT(77.44 28.67)`.
 
 ## Initialize the existing Civora schema
 
-The Django compatibility models are intentionally unmanaged because the
-existing Alembic schema owns the tables and preserves existing data. For a
-new empty Civora database, run the existing Alembic migrations once:
+The Django models preserve the existing Civora tables and data. Apply only the
+reviewed Django migrations for this project:
 
 ```powershell
 cd backend
-$env:DATABASE_URL = "postgresql+psycopg://postgres:your_password@127.0.0.1:5432/civora_db"
-..\.venv\Scripts\python.exe -m alembic upgrade head
+..\.venv\Scripts\python.exe manage.py migrate
 ```
 
-Do not run destructive reset commands. For a database containing existing
-Civora data, take a backup and inspect the Alembic revision before upgrading.
+Do not run destructive reset commands against a database containing Civora data.
 
 ## GeoDjango on Windows
 

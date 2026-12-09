@@ -6,7 +6,7 @@ from .models import User
 
 
 class ExistingJWTAuthentication(authentication.BaseAuthentication):
-    """Accept the legacy bearer token and the legacy access-token cookie."""
+    """Accept bearer tokens and access-token cookies used by the web client."""
 
     keyword = "Bearer"
 
