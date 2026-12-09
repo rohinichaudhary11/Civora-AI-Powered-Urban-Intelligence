@@ -169,7 +169,3 @@ MIGRATION_MODULES = {
     "knowledge_base": None,
     "ai_assistant": None,
 }
-import os
-
-GDAL_LIBRARY_PATH = r"C:\OSGeo4W\bin\gdal313.dll"
-GEOS_LIBRARY_PATH = r"C:\OSGeo4W\bin\geos_c.dll"
