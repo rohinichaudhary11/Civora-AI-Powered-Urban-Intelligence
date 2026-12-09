@@ -43,9 +43,12 @@ def database_config() -> dict[str, object]:
 
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", env("AUTH_SECRET", "unsafe-development-key"))
+AUTH_SECRET = env("AUTH_SECRET", SECRET_KEY)
+ACCESS_TOKEN_MINUTES = int(env("ACCESS_TOKEN_MINUTES", "30"))
+REFRESH_TOKEN_DAYS = int(env("REFRESH_TOKEN_DAYS", "14"))
 DEBUG = env_bool("DJANGO_DEBUG", env("ENVIRONMENT", "development") != "production")
 DEMO_MODE = env_bool("DEMO_MODE", True)
-ALLOWED_HOSTS = [host.strip() for host in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]
+ALLOWED_HOSTS = [host.strip() for host in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if host.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -119,7 +122,7 @@ CORS_ALLOW_CREDENTIALS = True
 REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.ExistingJWTAuthentication"],
     "EXCEPTION_HANDLER": "apps.core.exceptions.exception_handler",
 }
 
