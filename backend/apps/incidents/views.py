@@ -64,6 +64,9 @@ class IncidentListView(APIView):
         serializer = IncidentWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         incident = serializer.save()
+        if settings.USE_GEODJANGO:
+            incident.location = Point(incident.longitude, incident.latitude, srid=4326)
+            incident.save(update_fields=["location"])
         return Response(IncidentReadSerializer(incident).data, status=status.HTTP_201_CREATED)
 
 
