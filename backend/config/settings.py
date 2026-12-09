@@ -6,7 +6,7 @@ reviewed schema comparison authorizes managed migrations.
 """
 
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from dotenv import load_dotenv
 
@@ -29,8 +29,20 @@ USE_GEODJANGO = env_bool("USE_GEODJANGO", False)
 
 
 def database_config() -> dict[str, object]:
-    raw = env("DATABASE_URL", "postgresql://civora:civora_dev@localhost:5432/civora")
-    parsed = urlparse(raw.replace("postgresql+psycopg://", "postgresql://", 1))
+    raw = env("DATABASE_URL", "")
+    explicit_db_fields = any(env(name, "") for name in ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT"))
+    if raw and not explicit_db_fields:
+        parsed = urlparse(raw.replace("postgresql+psycopg://", "postgresql://", 1))
+    else:
+        parsed = urlparse(
+            "postgresql://{user}:{password}@{host}:{port}/{name}".format(
+                user=quote(env("DB_USER", "postgres"), safe=""),
+                password=quote(env("DB_PASSWORD", ""), safe=""),
+                host=env("DB_HOST", "127.0.0.1"),
+                port=env("DB_PORT", "5432"),
+                name=env("DB_NAME", "civora_db"),
+            )
+        )
     return {
         "ENGINE": "django.contrib.gis.db.backends.postgis" if USE_GEODJANGO else "django.db.backends.postgresql",
         "NAME": parsed.path.lstrip("/"),
