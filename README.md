@@ -80,7 +80,7 @@ React + TypeScript + Vite
         │
         │ REST API + secure cookies
         ▼
-FastAPI + Pydantic + SQLAlchemy
+        Django + Django REST Framework
         │
         ├── PostgreSQL + PostGIS
         ├── scikit-learn intelligence services
@@ -95,7 +95,7 @@ FastAPI + Pydantic + SQLAlchemy
 | --- | --- |
 | 🎨 Frontend | React, TypeScript, Vite, React Router, React Query, Framer Motion |
 | 🗺️ Mapping | Leaflet, React Leaflet, OpenStreetMap |
-| ⚡ Backend | Python, FastAPI, Pydantic, SQLAlchemy, Alembic |
+| ⚡ Backend | Python, Django, Django REST Framework, PostgreSQL/PostGIS |
 | 🧠 Intelligence | scikit-learn, LangGraph, RAG, semantic retrieval, TF-IDF fallback |
 | 📄 Documents | PyMuPDF, python-docx, ReportLab |
 | 🔁 Automation | RPA workflows, Playwright, approval-aware portal actions |
@@ -134,7 +134,10 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+$env:DJANGO_ENABLED="true"
+$env:USE_GEODJANGO="false"  # set true when GDAL/PostGIS libraries are installed
+python manage.py check
+python manage.py runserver 8001
 ```
 
 ### Run the local services with Docker
@@ -158,7 +161,7 @@ python -m pytest -q
 ```text
 .
 ├── frontend/            # Citizen-facing Civora web experience
-├── backend/             # FastAPI API, services, schemas, and data access
+├── backend/             # Django/DRF API, compatibility services, and legacy transition code
 ├── docker-compose.yml   # Local PostgreSQL/PostGIS and Qdrant services
 └── README.md
 ```
@@ -170,6 +173,14 @@ Civora is an evolving prototype. Some development and demonstration flows use sy
 ## 📌 Project status
 
 Civora is actively evolving across citizen services, urban intelligence, mapping, knowledge retrieval, analytics, and deployment workflows.
+
+## Backend migration status
+
+The Django/DRF compatibility backend is being migrated incrementally while the existing
+Alembic-owned PostgreSQL/PostGIS schema remains authoritative. The deployment compose
+file enables Django with `DJANGO_ENABLED=true` and `USE_GEODJANGO=true`; local Windows
+development can use `USE_GEODJANGO=false` when native GDAL libraries are unavailable.
+No destructive database migration is performed by this transition layer.
 
 ## 📄 Project note
 

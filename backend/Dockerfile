@@ -5,6 +5,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir --index-url https://pypi.org/simple --timeout 600 --retries 10 -r requirements.txt
+COPY manage.py .
+COPY config ./config
+COPY apps ./apps
+COPY services ./services
 COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini .

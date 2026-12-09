@@ -23,6 +23,9 @@ services:
       QDRANT_URL: http://qdrant:6333
       FRONTEND_URL: http://localhost:8080
       PORT: 8001
+      DJANGO_ENABLED: "true"
+      USE_GEODJANGO: "true"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
     depends_on:
       postgres: { condition: service_healthy }
       qdrant: { condition: service_started }
