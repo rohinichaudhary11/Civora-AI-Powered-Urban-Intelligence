@@ -1,13 +1,9 @@
 from django.contrib import admin
-from django.http import JsonResponse
-from django.urls import path
-
-
-def health(request):
-    return JsonResponse({"status": "ok", "service": "django-api"})
+from django.urls import include, path
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/v1/health", health, name="health"),
+    path("api/v1/", include("apps.core.urls")),
+    path("api/v1/", include("apps.incidents.urls")),
 ]

@@ -44,6 +44,7 @@ def database_config() -> dict[str, object]:
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", env("AUTH_SECRET", "unsafe-development-key"))
 DEBUG = env_bool("DJANGO_DEBUG", env("ENVIRONMENT", "development") != "production")
+DEMO_MODE = env_bool("DEMO_MODE", True)
 ALLOWED_HOSTS = [host.strip() for host in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()]
 
 INSTALLED_APPS = [
@@ -70,6 +71,7 @@ if USE_GEODJANGO:
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
+    "apps.core.middleware.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
