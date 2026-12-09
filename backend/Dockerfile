@@ -13,4 +13,4 @@ COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini .
 EXPOSE 10000
-CMD ["sh", "-c", "if [ \"${DJANGO_ENABLED:-false}\" = \"true\" ]; then python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-10000} --workers ${WEB_CONCURRENCY:-2}; else uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}; fi"]
+CMD ["sh", "-c", "export DJANGO_ENABLED=\"${DJANGO_ENABLED:-true}\" USE_GEODJANGO=\"${USE_GEODJANGO:-true}\" ENVIRONMENT=\"${ENVIRONMENT:-production}\"; if [ \"${DJANGO_ENABLED}\" = \"true\" ]; then python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-10000} --workers ${WEB_CONCURRENCY:-2}; else uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}; fi"]
