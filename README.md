@@ -185,6 +185,13 @@ reviewed Django model mappings and non-destructive migrations.
 
 Civora is currently shared for demonstration, learning, and continued development.
 
+## 📚 Additional guides
+
+- [Local verification checklist](docs/LOCAL_CHECKLIST.md)
+- [Responsible civic data use](docs/RESPONSIBLE_DATA.md)
+- [API smoke tests](docs/API_SMOKE_TESTS.md)
+- [Frontend troubleshooting](docs/FRONTEND_TROUBLESHOOTING.md)
+
 <div align="center">
 
 ### 🌆 See. Sense. Stay Ahead.
