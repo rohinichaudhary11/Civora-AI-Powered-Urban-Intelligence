@@ -192,6 +192,10 @@ Civora is currently shared for demonstration, learning, and continued developmen
 - [API smoke tests](docs/API_SMOKE_TESTS.md)
 - [Frontend troubleshooting](docs/FRONTEND_TROUBLESHOOTING.md)
 
+## Contributors
+
+- [Rohini Chaudhary](https://github.com/rohinichaudhary11) — product direction, full-stack development, and project maintenance.
+
 <div align="center">
 
 ### 🌆 See. Sense. Stay Ahead.
