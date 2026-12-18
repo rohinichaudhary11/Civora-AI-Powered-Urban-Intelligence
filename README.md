@@ -191,6 +191,10 @@ Civora is currently shared for demonstration, learning, and continued developmen
 - [Responsible civic data use](docs/RESPONSIBLE_DATA.md)
 - [API smoke tests](docs/API_SMOKE_TESTS.md)
 - [Frontend troubleshooting](docs/FRONTEND_TROUBLESHOOTING.md)
+- [Contributing](docs/CONTRIBUTING.md)
+- [Accessibility](docs/ACCESSIBILITY.md)
+- [Security model](docs/SECURITY_MODEL.md)
+- [Deployment checklist](docs/DEPLOYMENT_CHECKLIST.md)
 
 ## Contributors
 
